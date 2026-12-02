@@ -312,12 +312,15 @@ function sendDoubt(){
 }
 
 // SERVICE WORKER FOR PWA
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./service-worker.js')
-  .catch(err=>console.log('Service Worker:',err));
- });
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", {
+      scope: "./"
+    }).then(() => {
+      console.log("Service Worker Registered");
+    }).catch((error) => {
+      console.log("Service Worker Error:", error);
+    });
+  });
 }
-</script>
-</body>
-</html>

@@ -69,6 +69,81 @@ footer{text-align:center;padding:22px;color:#777}
 </style>
 </head>
 
+function registerStudent() {
+  const name = document.getElementById("regName").value.trim();
+  const studentClass = document.getElementById("regClass").value;
+  const username = document.getElementById("regUser").value.trim();
+  const password = document.getElementById("regPass").value;
+
+  if (!name || !studentClass || !username || !password) {
+    document.getElementById("message").innerText =
+      "Please fill all fields!";
+    return;
+  }
+
+  let students = JSON.parse(
+    localStorage.getItem("dasStudents") || "[]"
+  );
+
+  if (students.some(s => s.username === username)) {
+    document.getElementById("message").innerText =
+      "Username already exists!";
+    return;
+  }
+
+  students.push({ name, studentClass, username, password });
+
+  localStorage.setItem("dasStudents", JSON.stringify(students));
+
+  document.getElementById("message").innerText =
+    "Registration Successful! Please Login.";
+}
+
+function loginStudent() {
+  const username = document.getElementById("loginUser").value.trim();
+  const password = document.getElementById("loginPass").value;
+
+  const students = JSON.parse(
+    localStorage.getItem("dasStudents") || "[]"
+  );
+
+  const student = students.find(
+    s => s.username === username && s.password === password
+  );
+
+  if (!student) {
+    document.getElementById("message").innerText =
+      "Invalid Username or Password!";
+    return;
+  }
+
+  localStorage.setItem("dasLoggedIn", JSON.stringify(student));
+  showDashboard(student);
+}
+
+function showDashboard(student) {
+  document.getElementById("authBox").style.display = "none";
+  document.getElementById("studentDashboard").style.display = "block";
+
+  document.getElementById("studentInfo").innerText =
+    "Name: " + student.name +
+    " | Class: " + student.studentClass;
+}
+
+function logoutStudent() {
+  localStorage.removeItem("dasLoggedIn");
+  document.getElementById("authBox").style.display = "block";
+  document.getElementById("studentDashboard").style.display = "none";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const student = JSON.parse(
+    localStorage.getItem("dasLoggedIn") || "null"
+  );
+
+  if (student) showDashboard(student);
+});
+
 <body>
 
 <header>

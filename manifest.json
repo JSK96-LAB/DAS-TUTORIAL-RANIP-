@@ -1,14 +1,13 @@
 
 {
-  "name": "DAS TUTORIAL (RANIP)",
+  "name": "DAS TUTORIAL RANIP",
   "short_name": "DAS TUTORIAL",
-  "description": "Online English Learning and Study App",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/DAS-TUTORIAL-RANIP/",
+  "scope": "/DAS-TUTORIAL-RANIP/",
   "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
   "orientation": "portrait",
-  "background_color": "#f0f4ff",
-  "theme_color": "#123c69",
   "icons": [
     {
       "src": "icon-192.png",

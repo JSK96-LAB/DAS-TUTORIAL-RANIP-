@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "das-tutorial-v1";
+const CACHE_NAME = "das-tutorial-v2";
 
 const FILES_TO_CACHE = [
   "./",

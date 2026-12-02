@@ -4,92 +4,306 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAS TUTORIAL RANIP</title>
+
+<title>DAS TUTORIAL (RANIP)</title>
+
+<meta name="theme-color" content="#123c69">
+<meta name="description" content="DAS TUTORIAL RANIP Online Study App">
+
+<link rel="manifest" href="./manifest.json">
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f0f4ff;
+  color: #222;
+}
+
+header {
+  background: linear-gradient(135deg,#123c69,#2563eb);
+  color: white;
+  text-align: center;
+  padding: 30px 15px;
+}
+
+header h1 {
+  font-size: 30px;
+  margin: 5px;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+nav {
+  background: #092747;
+  padding: 12px;
   text-align: center;
 }
-header {
-  background: #123c69;
+
+nav a {
   color: white;
-  padding: 25px;
+  text-decoration: none;
+  margin: 8px;
+  font-size: 14px;
 }
-h1 { margin: 5px; }
+
 .container {
+  max-width: 950px;
+  margin: auto;
   padding: 20px;
 }
+
+.welcome {
+  background: white;
+  text-align: center;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 18px;
+}
+
 .card {
   background: white;
-  padding: 20px;
-  margin: 15px auto;
-  max-width: 450px;
-  border-radius: 12px;
-  box-shadow: 0 3px 10px #ccc;
+  padding: 22px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 3px 12px #0001;
 }
+
+.card h2 {
+  color: #123c69;
+}
+
 button {
   background: #123c69;
   color: white;
-  border: none;
   padding: 12px 22px;
-  border-radius: 7px;
+  border: none;
+  border-radius: 8px;
   cursor: pointer;
+  font-size: 15px;
 }
+
+button:hover {
+  background: #2563eb;
+}
+
+#quiz {
+  display: none;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+
 footer {
-  background: #123c69;
+  background: #092747;
   color: white;
-  padding: 15px;
+  text-align: center;
+  padding: 20px;
+  margin-top: 30px;
 }
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>DAS TUTORIAL</h1>
-<h3>RANIP</h3>
-<p>Learn English | Improve Your Future</p>
+<h2>(RANIP)</h2>
+<p>Learn Today | Lead Tomorrow</p>
 </header>
 
-<div class="container">
+<nav>
+<a href="#home">Home</a>
+<a href="#courses">Courses</a>
+<a href="#quiz">Quiz</a>
+<a href="#contact">Contact</a>
+</nav>
 
-<div class="card">
-<h2>Welcome Students!</h2>
+<div class="container" id="home">
+
+<section class="welcome">
+<h2>Welcome to DAS TUTORIAL!</h2>
 <p>Your Online Learning Platform</p>
-</div>
+<p>Study Smart • Practice Daily • Achieve Success</p>
+</section>
+
+<h2 id="courses">Our Learning Sections</h2>
+
+<div class="grid">
 
 <div class="card">
-<h2>English Learning</h2>
-<p>Grammar, Vocabulary & Spoken English</p>
-<button onclick="alert('English Classes Coming Soon!')">
+<h2>📘 English Grammar</h2>
+<p>Grammar, Vocabulary, Writing and Reading.</p>
+<button onclick="alert('English Lessons Coming Soon!')">
 Start Learning
 </button>
 </div>
 
 <div class="card">
-<h2>Online Quiz</h2>
-<p>Practice your knowledge with quizzes.</p>
-<button onclick="alert('Quiz Coming Soon!')">
+<h2>🗣️ Spoken English</h2>
+<p>Basic to Advanced Spoken English.</p>
+<button onclick="alert('Spoken English Coming Soon!')">
+Start Learning
+</button>
+</div>
+
+<div class="card">
+<h2>📝 Online Quiz</h2>
+<p>Test your knowledge with practice questions.</p>
+<button onclick="startQuiz()">
 Start Quiz
 </button>
 </div>
 
 <div class="card">
-<h2>Study Materials</h2>
-<p>Notes, Questions and Mock Tests</p>
+<h2>📚 Study Materials</h2>
+<p>Notes, Chapter Questions and Mock Tests.</p>
 <button onclick="alert('Study Materials Coming Soon!')">
 Open Materials
 </button>
 </div>
 
+<div class="card">
+<h2>🎯 Competitive Exams</h2>
+<p>GK, Mathematics, English and Reasoning.</p>
+<button onclick="alert('Competitive Exam Section Coming Soon!')">
+Explore
+</button>
 </div>
 
-<footer>
-<p>© 2026 DAS TUTORIAL (RANIP)</p>
-<p>Learn Today, Lead Tomorrow</p>
+<div class="card">
+<h2>📅 Daily Practice</h2>
+<p>Improve your skills with daily practice.</p>
+<button onclick="alert('Daily Practice Coming Soon!')">
+Practice Now
+</button>
+</div>
+
+</div>
+
+<div id="quiz">
+<h2>Online Quiz</h2>
+<p id="question"></p>
+<div id="options"></div>
+<p id="result"></p>
+<button onclick="nextQuestion()" id="nextBtn" style="display:none">
+Next Question
+</button>
+</div>
+
+</div>
+
+<footer id="contact">
+<h3>DAS TUTORIAL (RANIP)</h3>
+<p>Education is the key to success.</p>
+<p>© 2026 DAS TUTORIAL. All Rights Reserved.</p>
 </footer>
+
+<script>
+const questions = [
+{
+q: "What is the plural of Child?",
+a: ["Childs","Children","Childes","Childrens"],
+correct: 1
+},
+{
+q: "What is the past tense of Go?",
+a: ["Goed","Gone","Went","Going"],
+correct: 2
+},
+{
+q: "Choose the correct article: ___ Apple",
+a: ["A","An","The","No article"],
+correct: 1
+}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function startQuiz() {
+  document.getElementById("quiz").style.display = "block";
+  current = 0;
+  score = 0;
+  showQuestion();
+  document.getElementById("quiz").scrollIntoView();
+}
+
+function showQuestion() {
+  answered = false;
+  let q = questions[current];
+
+  document.getElementById("question").innerText =
+    (current + 1) + ". " + q.q;
+
+  document.getElementById("result").innerText = "";
+  document.getElementById("nextBtn").style.display = "none";
+
+  let html = "";
+  q.a.forEach((option, index) => {
+    html += `<p><button onclick="checkAnswer(${index})">${option}</button></p>`;
+  });
+
+  document.getElementById("options").innerHTML = html;
+}
+
+function checkAnswer(index) {
+  if (answered) return;
+  answered = true;
+
+  if (index === questions[current].correct) {
+    score++;
+    document.getElementById("result").innerText = "Correct Answer!";
+  } else {
+    document.getElementById("result").innerText =
+      "Wrong! Correct answer: " +
+      questions[current].a[questions[current].correct];
+  }
+
+  document.getElementById("nextBtn").style.display = "inline-block";
+}
+
+function nextQuestion() {
+  current++;
+
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    document.getElementById("question").innerText =
+      "Quiz Completed! Your Score: " + score + "/" + questions.length;
+    document.getElementById("options").innerHTML = "";
+    document.getElementById("result").innerText = "Well Done!";
+    document.getElementById("nextBtn").style.display = "none";
+  }
+}
+
+// Register Service Worker
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(function() {
+        console.log("DAS TUTORIAL App Ready!");
+      })
+      .catch(function(error) {
+        console.log("Service Worker Error:", error);
+      });
+  });
+}
+</script>
 
 </body>
 </html>
-

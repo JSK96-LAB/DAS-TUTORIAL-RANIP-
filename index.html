@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#172554">
 <title>DAS TUTORIAL (RANIP)</title>
-
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -23,7 +22,8 @@ header h1{margin:5px;font-size:27px}
 header p{margin:8px}
 nav{
  display:flex;gap:7px;overflow-x:auto;
- padding:10px;background:white;position:sticky;top:0
+ padding:10px;background:white;position:sticky;top:0;
+ z-index:10
 }
 nav button{
  border:0;background:#dbeafe;color:#1e40af;
@@ -54,6 +54,11 @@ input,select,textarea{
 .material a{color:#1d4ed8;font-weight:bold}
 .hidden{display:none}
 footer{text-align:center;padding:25px;color:#64748b}
+.admin-heading{
+ background:linear-gradient(120deg,#7c3aed,#2563eb);
+ color:white;padding:15px;border-radius:12px
+}
+.admin-heading h2{color:white}
 </style>
 </head>
 
@@ -81,8 +86,10 @@ footer{text-align:center;padding:25px;color:#64748b}
 <div class="card">
 <h2>Welcome Students!</h2>
 <p>Welcome to DAS TUTORIAL English Learning App.</p>
+
 <label>Student Name</label>
 <input id="student" placeholder="Enter your name">
+
 <label>Select Class</label>
 <select id="studentClass">
 <option>Class V</option>
@@ -92,6 +99,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 <option>Class IX</option>
 <option>Class X</option>
 </select>
+
 <button class="btn" onclick="saveStudent()">Save Profile</button>
 <p id="welcome"></p>
 </div>
@@ -109,6 +117,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 <section id="materials" class="hidden">
 <div class="card">
 <h2>📚 Study Materials</h2>
+
 <select id="filterClass" onchange="renderMaterials()">
 <option value="All">All Classes</option>
 <option>Class V</option>
@@ -118,6 +127,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 <option>Class IX</option>
 <option>Class X</option>
 </select>
+
 <div id="materialList"></div>
 </div>
 </section>
@@ -154,19 +164,34 @@ footer{text-align:center;padding:25px;color:#64748b}
 </section>
 
 <section id="admin" class="hidden">
+
 <div class="card">
-<h2>🔐 Admin Login</h2>
-<input id="adminUser" placeholder="Admin Username">
-<input id="adminPass" type="password" placeholder="Admin Password">
+<div class="admin-heading">
+<h2>🔐 ADMIN LOGIN</h2>
+<p>DAS TUTORIAL Management Panel</p>
+</div>
+
+<label>Admin Username</label>
+<input id="adminUser" placeholder="Enter Username">
+
+<label>Admin Password</label>
+<input id="adminPass" type="password"
+placeholder="Enter Password">
+
 <button class="btn" onclick="login()">Login</button>
 <p id="loginMsg"></p>
 </div>
 
 <div id="adminPanel" class="card hidden">
+
 <h2>⚙ Admin Dashboard</h2>
-<h3>Upload Study Material Link</h3>
+<p>Welcome, Administrator!</p>
+
+<h3>📚 Add Study Materials</h3>
+
 <label>Material Title</label>
 <input id="title" placeholder="Example: Tense Notes">
+
 <label>Select Class</label>
 <select id="className">
 <option>Class V</option>
@@ -176,6 +201,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 <option>Class IX</option>
 <option>Class X</option>
 </select>
+
 <label>Category</label>
 <select id="category">
 <option>PDF Notes</option>
@@ -183,10 +209,17 @@ footer{text-align:center;padding:25px;color:#64748b}
 <option>Previous Year Paper</option>
 <option>E-book</option>
 </select>
+
 <label>PDF Link</label>
-<input id="pdfLink" placeholder="Paste uploaded PDF URL">
-<button class="btn green" onclick="addMaterial()">Add Material</button>
+<input id="pdfLink" placeholder="Paste PDF URL">
+
+<button class="btn green" onclick="addMaterial()">
+➕ Add Material
+</button>
+
 <div id="adminMaterials"></div>
+
+<button class="btn red" onclick="logout()">Logout</button>
 </div>
 </section>
 
@@ -198,15 +231,23 @@ footer{text-align:center;padding:25px;color:#64748b}
 </footer>
 
 <script>
-const ADMIN_USER="admin";
-const ADMIN_PASS="DAS123";
 
-let materials=JSON.parse(localStorage.getItem("dasMaterials")||"[]");
+// ADMIN LOGIN DETAILS
+const ADMIN_USER="admin";
+const ADMIN_PASS="s@123";
+
+let isAdmin=false;
+
+let materials=JSON.parse(
+ localStorage.getItem("dasMaterials")||"[]"
+);
 
 function show(id){
  document.querySelectorAll(".container section")
  .forEach(s=>s.classList.add("hidden"));
+
  document.getElementById(id).classList.remove("hidden");
+
  if(id==="materials")renderMaterials();
  if(id==="admin")renderAdmin();
 }
@@ -214,26 +255,59 @@ function show(id){
 function saveStudent(){
  let name=document.getElementById("student").value;
  let cls=document.getElementById("studentClass").value;
+
  if(!name.trim())return alert("Enter student name");
+
  localStorage.setItem("dasStudent",name);
  localStorage.setItem("dasClass",cls);
+
  document.getElementById("welcome").innerText=
  "Welcome "+name+" - "+cls;
 }
 
+// ADMIN LOGIN
 function login(){
  let u=document.getElementById("adminUser").value;
  let p=document.getElementById("adminPass").value;
- if(u===ADMIN_USER&&p===ADMIN_PASS){
- document.getElementById("adminPanel").classList.remove("hidden");
- document.getElementById("loginMsg").innerText="Login Successful";
+
+ if(u===ADMIN_USER && p===ADMIN_PASS){
+
+ isAdmin=true;
+
+ document.getElementById("adminPanel")
+ .classList.remove("hidden");
+
+ document.getElementById("loginMsg").innerText=
+ "✅ Login Successful!";
+
  renderAdmin();
+
  }else{
- document.getElementById("loginMsg").innerText="Wrong Login";
+
+ document.getElementById("loginMsg").innerText=
+ "❌ Wrong Username or Password";
+
  }
 }
 
+function logout(){
+ isAdmin=false;
+
+ document.getElementById("adminPanel")
+ .classList.add("hidden");
+
+ document.getElementById("adminUser").value="";
+ document.getElementById("adminPass").value="";
+
+ document.getElementById("loginMsg").innerText=
+ "You are logged out.";
+}
+
+// ADD MATERIAL
 function addMaterial(){
+
+ if(!isAdmin)return alert("Please login first");
+
  let title=document.getElementById("title").value.trim();
  let cls=document.getElementById("className").value;
  let cat=document.getElementById("category").value;
@@ -246,132 +320,224 @@ function addMaterial(){
  if(url.protocol!=="https:"&&url.protocol!=="http:"){
  return alert("Enter a valid PDF link");
  }
- }catch(e){return alert("Enter a valid PDF URL");}
+ }catch(e){
+ return alert("Enter a valid PDF URL");
+ }
 
  materials.push({title,cls,cat,link});
+
  localStorage.setItem("dasMaterials",JSON.stringify(materials));
+
  document.getElementById("title").value="";
  document.getElementById("pdfLink").value="";
+
  renderAdmin();
- alert("Material Added");
+
+ alert("Material Added Successfully!");
 }
 
+// SHOW MATERIALS
 function renderMaterials(){
+
  let filter=document.getElementById("filterClass").value;
  let list=document.getElementById("materialList");
+
  list.innerHTML="";
+
  materials.filter(m=>filter==="All"||m.cls===filter)
  .forEach(m=>{
- list.innerHTML+=`
- <div class="material">
- <h3>${escapeHTML(m.title)}</h3>
- <p>${escapeHTML(m.cls)} | ${escapeHTML(m.cat)}</p>
- <a href="${safeURL(m.link)}" target="_blank" rel="noopener">📖 Open / Download</a>
- </div>`;
+
+ let div=document.createElement("div");
+ div.className="material";
+
+ let h=document.createElement("h3");
+ h.textContent=m.title;
+
+ let p=document.createElement("p");
+ p.textContent=m.cls+" | "+m.cat;
+
+ let a=document.createElement("a");
+ a.href=safeURL(m.link);
+ a.target="_blank";
+ a.rel="noopener";
+ a.textContent="📖 Open / Download";
+
+ div.appendChild(h);
+ div.appendChild(p);
+ div.appendChild(a);
+ list.appendChild(div);
+
  });
- if(!list.innerHTML)list.innerHTML="<p>No materials added yet.</p>";
+
+ if(!list.innerHTML){
+ list.innerHTML="<p>No materials added yet.</p>";
+ }
 }
 
+// ADMIN MATERIAL LIST
 function renderAdmin(){
+
  let box=document.getElementById("adminMaterials");
  if(!box)return;
- box.innerHTML="<h3>Added Materials</h3>";
+
+ box.innerHTML="<h3>📋 Added Materials</h3>";
+
  materials.forEach((m,i)=>{
- box.innerHTML+=`
- <div class="material">
- ${escapeHTML(m.title)} - ${escapeHTML(m.cls)}
- <button class="btn red" onclick="deleteMaterial(${i})">Delete</button>
- </div>`;
+
+ let div=document.createElement("div");
+ div.className="material";
+
+ let p=document.createElement("p");
+ p.textContent=m.title+" - "+m.cls;
+
+ let btn=document.createElement("button");
+ btn.className="btn red";
+ btn.textContent="Delete";
+ btn.onclick=()=>deleteMaterial(i);
+
+ div.appendChild(p);
+ div.appendChild(btn);
+ box.appendChild(div);
+
  });
 }
 
+// DELETE MATERIAL
 function deleteMaterial(i){
+
+ if(!isAdmin)return alert("Please login first");
+
  if(confirm("Delete this material?")){
+
  materials.splice(i,1);
+
  localStorage.setItem("dasMaterials",JSON.stringify(materials));
+
  renderAdmin();
  }
 }
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- })[c]);
-}
+// SAFE URL
 function safeURL(s){
  try{
  let u=new URL(s);
  return ["https:","http:"].includes(u.protocol)?u.href:"#";
- }catch(e){return "#";}
+ }catch(e){
+ return "#";
+ }
 }
 
+// VOCABULARY
 let vocab=[
- ["Beautiful","সুন্দর"],["Brave","সাহসী"],
- ["Honest","সৎ"],["Intelligent","বুদ্ধিমান"],
- ["Knowledge","জ্ঞান"],["Success","সাফল্য"],
- ["Improve","উন্নতি করা"],["Important","গুরুত্বপূর্ণ"]
+ ["Beautiful","সুন্দর"],
+ ["Brave","সাহসী"],
+ ["Honest","সৎ"],
+ ["Intelligent","বুদ্ধিমান"],
+ ["Knowledge","জ্ঞান"],
+ ["Success","সাফল্য"],
+ ["Improve","উন্নতি করা"],
+ ["Important","গুরুত্বপূর্ণ"]
 ];
 
 document.getElementById("words").innerHTML=
 vocab.map(w=>"<p><b>"+w[0]+"</b> = "+w[1]+"</p>").join("");
 
+// MCQ QUIZ
 let questions=[
- {q:"What is the plural of Child?",o:["Childs","Children","Childes"],a:1},
- {q:"Choose the correct article: ___ Apple",o:["A","An","The"],a:1},
- {q:"Past tense of Go?",o:["Goed","Going","Went"],a:2},
- {q:"Synonym of Happy?",o:["Sad","Glad","Angry"],a:1},
- {q:"Which is a noun?",o:["Beautiful","Run","Teacher"],a:2}
+ {q:"What is the plural of Child?",
+ o:["Childs","Children","Childes"],a:1},
+
+ {q:"Choose the correct article: ___ Apple",
+ o:["A","An","The"],a:1},
+
+ {q:"Past tense of Go?",
+ o:["Goed","Going","Went"],a:2},
+
+ {q:"Synonym of Happy?",
+ o:["Sad","Glad","Angry"],a:1},
+
+ {q:"Which is a noun?",
+ o:["Beautiful","Run","Teacher"],a:2}
 ];
 
 let qi=0,marks=0,answered=false;
 
 function loadQuestion(){
+
  answered=false;
+
  let q=questions[qi];
+
  document.getElementById("question").innerHTML=
  "<h3>"+(qi+1)+". "+q.q+"</h3>";
+
  document.getElementById("options").innerHTML="";
+
  q.o.forEach((op,i)=>{
+
  let b=document.createElement("button");
  b.className="btn";
  b.style.display="block";
  b.style.width="100%";
  b.innerText=op;
  b.onclick=()=>answer(i);
+
  document.getElementById("options").appendChild(b);
+
  });
 }
+
 function answer(i){
+
  if(answered)return;
+
  answered=true;
+
  if(i===questions[qi].a)marks++;
+
  document.getElementById("score").innerText=
  i===questions[qi].a?"Correct Answer!":"Wrong Answer!";
 }
+
 function nextQuestion(){
+
  if(!answered){
  alert("Select an answer first");
  return;
  }
+
  qi++;
+
  if(qi>=questions.length){
- document.getElementById("question").innerText="Quiz Completed!";
+
+ document.getElementById("question").innerText=
+ "Quiz Completed!";
+
  document.getElementById("options").innerHTML="";
+
  document.getElementById("score").innerText=
  "Your Score: "+marks+"/"+questions.length;
- qi=0;marks=0;
- }else loadQuestion();
+
+ qi=0;
+ marks=0;
+
+ }else{
+ loadQuestion();
+ }
 }
 
 loadQuestion();
 show("home");
 
+// SAVED STUDENT
 let saved=localStorage.getItem("dasStudent");
+
 if(saved){
  document.getElementById("student").value=saved;
- document.getElementById("welcome").innerText="Welcome back "+saved;
+ document.getElementById("welcome").innerText=
+ "Welcome back "+saved;
 }
+
 </script>
 </body>
 </html>

@@ -3,423 +3,375 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#5546d7">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
 <title>DAS TUTORIAL (RANIP)</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png">
+
+<link rel="manifest" href="manifest.json">
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f4ff;color:#25264b}
-header{background:linear-gradient(120deg,#4935c8,#a044e5,#ed58a6);color:white;padding:25px 18px;text-align:center}
-header h1{margin:0;font-size:27px}
-header p{margin:8px 0 0}
-.container{max-width:1100px;margin:auto;padding:18px}
-.card{background:white;border-radius:17px;padding:20px;margin-bottom:18px;box-shadow:0 4px 15px #20205012}
-input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
-button{border:0;border-radius:10px;padding:12px 18px;color:white;background:#5546d7;font-weight:bold;cursor:pointer;margin:5px 3px}
-button:hover{opacity:.88}
-.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.tile{border-radius:16px;padding:18px 12px;color:white;text-align:center;cursor:pointer;min-height:115px;box-shadow:0 4px 10px #22222212}
-.tile .symbol{font-size:32px;display:block;margin-bottom:9px}
-.tile h3{font-size:15px;margin:0}
-.purple{background:linear-gradient(135deg,#6754ed,#a35bed)}
-.blue{background:linear-gradient(135deg,#168eea,#42c6ed)}
-.green{background:linear-gradient(135deg,#00a879,#4bd5a1)}
-.orange{background:linear-gradient(135deg,#f08a26,#ffc04b)}
-.pink{background:linear-gradient(135deg,#e7479a,#f783b5)}
-.teal{background:linear-gradient(135deg,#078e9c,#45c8c3)}
-.red{background:linear-gradient(135deg,#e94b55,#ff8585)}
-.yellow{background:linear-gradient(135deg,#d89b00,#f5c94d)}
-.section{display:none}
-.section.active{display:block}
-.section h2{color:#5546d7}
-.lesson{background:#f2f0ff;padding:13px;border-radius:10px;margin:9px 0}
-footer{text-align:center;padding:22px;color:#777}
-.small{font-size:13px;color:#666}
-.login-card{max-width:520px;margin:25px auto;text-align:center}
-.login-card h2{color:#5546d7}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#eef2ff;color:#172554
+}
+header{
+ background:linear-gradient(120deg,#172554,#2563eb);
+ color:white;padding:25px 15px;text-align:center
+}
+header h1{margin:5px;font-size:27px}
+header p{margin:8px}
+nav{
+ display:flex;gap:7px;overflow-x:auto;
+ padding:10px;background:white;position:sticky;top:0
+}
+nav button{
+ border:0;background:#dbeafe;color:#1e40af;
+ padding:11px;border-radius:9px;white-space:nowrap;
+ font-weight:bold
+}
+.container{padding:15px;max-width:850px;margin:auto}
+.card{
+ background:white;padding:18px;margin:13px 0;
+ border-radius:15px;box-shadow:0 3px 12px #ccd3e5
+}
+h2{color:#2563eb}
+input,select,textarea{
+ width:100%;padding:12px;margin:7px 0;
+ border:1px solid #cbd5e1;border-radius:8px
+}
+.btn{
+ background:#2563eb;color:white;border:0;
+ padding:12px 18px;border-radius:9px;
+ margin:5px 0;cursor:pointer
+}
+.green{background:#059669}
+.red{background:#dc2626}
+.material{
+ background:#eff6ff;padding:13px;
+ margin:10px 0;border-radius:10px
+}
+.material a{color:#1d4ed8;font-weight:bold}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#64748b}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>🎓 DAS TUTORIAL (RANIP)</h1>
-<p>Professional English Learning App | Class V–X</p>
-<p>Learn • Practice • Improve • Succeed</p>
+<h1>📚 DAS TUTORIAL</h1>
+<h3>(RANIP)</h3>
+<p>Learn English • Practice Daily • Achieve Success</p>
+<p>Classes V – X | English Learning Centre</p>
 </header>
+
+<nav>
+<button onclick="show('home')">🏠 Home</button>
+<button onclick="show('materials')">📚 Materials</button>
+<button onclick="show('spoken')">🗣 Spoken</button>
+<button onclick="show('vocab')">📖 Vocabulary</button>
+<button onclick="show('quiz')">📝 Quiz</button>
+<button onclick="show('admin')">🔐 Admin</button>
+</nav>
 
 <div class="container">
 
-<!-- STUDENT LOGIN -->
-<div id="loginBox" class="card login-card">
-<h2>🎓 Student Login</h2>
-<p>Enter your name and select your class.</p>
-
-<input type="text" id="studentName" placeholder="Enter Student Name">
-
+<section id="home">
+<div class="card">
+<h2>Welcome Students!</h2>
+<p>Welcome to DAS TUTORIAL English Learning App.</p>
+<label>Student Name</label>
+<input id="student" placeholder="Enter your name">
+<label>Select Class</label>
 <select id="studentClass">
-<option value="">Select Class</option>
-<option value="V">Class V</option>
-<option value="VI">Class VI</option>
-<option value="VII">Class VII</option>
-<option value="VIII">Class VIII</option>
-<option value="IX">Class IX</option>
-<option value="X">Class X</option>
+<option>Class V</option>
+<option>Class VI</option>
+<option>Class VII</option>
+<option>Class VIII</option>
+<option>Class IX</option>
+<option>Class X</option>
 </select>
-
-<button type="button" onclick="login()">LOGIN</button>
-<p id="loginMessage" class="small"></p>
+<button class="btn" onclick="saveStudent()">Save Profile</button>
+<p id="welcome"></p>
 </div>
-
-<!-- STUDENT DASHBOARD -->
-<div id="dashboard" class="hidden">
 
 <div class="card">
-<h2>🌟 Welcome, <span id="welcomeName"></span>!</h2>
-<p>Your Class: <b id="welcomeClass"></b></p>
-<p>Welcome to your English Learning Dashboard.</p>
-<button onclick="logout()">Logout</button>
+<h2>Our Learning Sections</h2>
+<p>📚 English Grammar Notes</p>
+<p>🗣 Spoken English Course</p>
+<p>📖 Vocabulary Master</p>
+<p>📝 Online MCQ Quiz</p>
+<p>📄 Previous Year Papers</p>
 </div>
+</section>
 
-<h2>📚 English Learning Dashboard</h2>
-
-<div class="grid">
-
-<div class="tile purple" onclick="showSection('spoken')">
-<span class="symbol">🗣️</span>
-<h3>Spoken English</h3>
+<section id="materials" class="hidden">
+<div class="card">
+<h2>📚 Study Materials</h2>
+<select id="filterClass" onchange="renderMaterials()">
+<option value="All">All Classes</option>
+<option>Class V</option>
+<option>Class VI</option>
+<option>Class VII</option>
+<option>Class VIII</option>
+<option>Class IX</option>
+<option>Class X</option>
+</select>
+<div id="materialList"></div>
 </div>
+</section>
 
-<div class="tile blue" onclick="showSection('vocab')">
-<span class="symbol">📖</span>
-<h3>Vocab Master</h3>
+<section id="spoken" class="hidden">
+<div class="card">
+<h2>🗣 Spoken English Course</h2>
+<h3>Basic to Advanced</h3>
+<p>Lesson 1: Introduction</p>
+<p>Lesson 2: Daily Conversation</p>
+<p>Lesson 3: Asking Questions</p>
+<p>Lesson 4: Tense in Speaking</p>
+<p>Lesson 5: Communication Practice</p>
+<p>Lesson 6: Interview Practice</p>
+<p>Practice every day!</p>
 </div>
+</section>
 
-<div class="tile green" onclick="showSection('quiz')">
-<span class="symbol">📝</span>
-<h3>Online MCQ Quiz</h3>
+<section id="vocab" class="hidden">
+<div class="card">
+<h2>📖 Vocabulary Master</h2>
+<div id="words"></div>
 </div>
+</section>
 
-<div class="tile orange" onclick="showSection('doubt')">
-<span class="symbol">❓</span>
-<h3>Doubt Questions</h3>
-</div>
-
-<div class="tile pink" onclick="showSection('ebooks')">
-<span class="symbol">📚</span>
-<h3>E-Books</h3>
-</div>
-
-<div class="tile teal" onclick="showSection('notes')">
-<span class="symbol">📄</span>
-<h3>PDF Notes</h3>
-</div>
-
-<div class="tile red" onclick="showSection('papers')">
-<span class="symbol">📑</span>
-<h3>Previous Year Papers</h3>
-</div>
-
-<div class="tile yellow" onclick="showSection('grammar')">
-<span class="symbol">✍️</span>
-<h3>English Grammar</h3>
-</div>
-
-</div>
-</div>
-
-<!-- SPOKEN ENGLISH -->
-<div class="card section" id="spoken">
-<button onclick="backToDashboard()">← Dashboard</button>
-<h2>🗣️ Spoken English Course</h2>
-<p>Basic to Advanced English Speaking Practice</p>
-<div class="lesson">Lesson 1: Self Introduction</div>
-<div class="lesson">Lesson 2: Greetings and Conversation</div>
-<div class="lesson">Lesson 3: Daily Use English Sentences</div>
-<div class="lesson">Lesson 4: Asking Questions</div>
-<div class="lesson">Lesson 5: School Conversation</div>
-<div class="lesson">Lesson 6: Tense in Speaking</div>
-<div class="lesson">Lesson 7: Confidence and Fluency</div>
-<div class="lesson">Lesson 8: Real Life Conversation</div>
-</div>
-
-<!-- VOCABULARY -->
-<div class="card section" id="vocab">
-<button onclick="backToDashboard()">← Dashboard</button>
-<h2>📖 Vocab Master</h2>
-<p>English Vocabulary with Bengali Meanings</p>
-<div class="lesson"><b>Beautiful</b> — সুন্দর</div>
-<div class="lesson"><b>Brave</b> — সাহসী</div>
-<div class="lesson"><b>Honest</b> — সৎ</div>
-<div class="lesson"><b>Improve</b> — উন্নতি করা</div>
-<div class="lesson"><b>Knowledge</b> — জ্ঞান</div>
-<div class="lesson"><b>Necessary</b> — প্রয়োজনীয়</div>
-<div class="lesson"><b>Success</b> — সাফল্য</div>
-<div class="lesson"><b>Wonderful</b> — চমৎকার</div>
-</div>
-
-<!-- QUIZ -->
-<div class="card section" id="quiz">
-<button onclick="backToDashboard()">← Dashboard</button>
+<section id="quiz" class="hidden">
+<div class="card">
 <h2>📝 English MCQ Quiz</h2>
-<p>Choose the correct answer.</p>
-<div id="quizQuestions"></div>
-<button onclick="checkQuiz()">Submit Quiz</button>
-<h3 id="quizResult"></h3>
+<div id="question"></div>
+<div id="options"></div>
+<button class="btn" onclick="nextQuestion()">Next Question</button>
+<p id="score"></p>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="card">
+<h2>🔐 Admin Login</h2>
+<input id="adminUser" placeholder="Admin Username">
+<input id="adminPass" type="password" placeholder="Admin Password">
+<button class="btn" onclick="login()">Login</button>
+<p id="loginMsg"></p>
 </div>
 
-<!-- DOUBT -->
-<div class="card section" id="doubt">
-<button onclick="backToDashboard()">← Dashboard</button>
-<h2>❓ Ask Your English Doubt</h2>
-<input id="doubtName" placeholder="Student Name">
-<textarea id="doubtText" rows="5" placeholder="Write your English question here"></textarea>
-<button onclick="sendDoubt()">Send Question</button>
-<p class="small">Teacher WhatsApp number must be added in the code.</p>
+<div id="adminPanel" class="card hidden">
+<h2>⚙ Admin Dashboard</h2>
+<h3>Upload Study Material Link</h3>
+<label>Material Title</label>
+<input id="title" placeholder="Example: Tense Notes">
+<label>Select Class</label>
+<select id="className">
+<option>Class V</option>
+<option>Class VI</option>
+<option>Class VII</option>
+<option>Class VIII</option>
+<option>Class IX</option>
+<option>Class X</option>
+</select>
+<label>Category</label>
+<select id="category">
+<option>PDF Notes</option>
+<option>Worksheet</option>
+<option>Previous Year Paper</option>
+<option>E-book</option>
+</select>
+<label>PDF Link</label>
+<input id="pdfLink" placeholder="Paste uploaded PDF URL">
+<button class="btn green" onclick="addMaterial()">Add Material</button>
+<div id="adminMaterials"></div>
 </div>
-
-<!-- EBOOKS -->
-<div class="card section" id="ebooks">
-<button onclick="backToDashboard()">← Dashboard</button>
-<h2>📚 English E-Books</h2>
-<p>Class V–X English E-Books</p>
-<div id="ebookList">
-<p>No E-Books uploaded yet. Teacher will add books here.</p>
-</div>
-</div>
-
-<!-- PDF NOTES -->
-<div class="card section" id="notes">
-<button onclick="backToDashboard()">← Dashboard</button>
-<h2>📄 English PDF Notes</h2>
-<p>Class V–X English Notes and Worksheets</p>
-<div id="notesList">
-<p>No PDF Notes uploaded yet. Teacher will add notes here.</p>
-</div>
-</div>
-
-<!-- PREVIOUS PAPERS -->
-<div class="card section" id="papers">
-<button onclick="backToDashboard()">← Dashboard</button>
-<h2>📑 Previous Year English Papers</h2>
-<p>Class V–X English question papers only.</p>
-<div id="paperList">
-<p>No previous year papers uploaded yet.</p>
-</div>
-</div>
-
-<!-- GRAMMAR -->
-<div class="card section" id="grammar">
-<button onclick="backToDashboard()">← Dashboard</button>
-<h2>✍️ English Grammar</h2>
-<div class="lesson">Parts of Speech</div>
-<div class="lesson">Tense</div>
-<div class="lesson">Articles</div>
-<div class="lesson">Prepositions</div>
-<div class="lesson">Voice Change</div>
-<div class="lesson">Narration</div>
-<div class="lesson">Subject-Verb Agreement</div>
-<div class="lesson">Sentence Transformation</div>
-<div class="lesson">Writing Skills</div>
-</div>
+</section>
 
 </div>
 
 <footer>
-<b>DAS TUTORIAL (RANIP)</b><br>
-English Learning Platform | Class V–X<br>
-Learn English with Confidence
+<p>© DAS TUTORIAL (RANIP)</p>
+<p>English Learning | Classes V–X</p>
 </footer>
 
 <script>
+const ADMIN_USER="admin";
+const ADMIN_PASS="DAS123";
 
-// STUDENT LOGIN
+let materials=JSON.parse(localStorage.getItem("dasMaterials")||"[]");
+
+function show(id){
+ document.querySelectorAll(".container section")
+ .forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="materials")renderMaterials();
+ if(id==="admin")renderAdmin();
+}
+
+function saveStudent(){
+ let name=document.getElementById("student").value;
+ let cls=document.getElementById("studentClass").value;
+ if(!name.trim())return alert("Enter student name");
+ localStorage.setItem("dasStudent",name);
+ localStorage.setItem("dasClass",cls);
+ document.getElementById("welcome").innerText=
+ "Welcome "+name+" - "+cls;
+}
+
 function login(){
-
-const name=document.getElementById('studentName').value.trim();
-const cls=document.getElementById('studentClass').value;
-const msg=document.getElementById('loginMessage');
-
-if(!name || !cls){
-msg.textContent='Please enter your name and select your class.';
-return;
+ let u=document.getElementById("adminUser").value;
+ let p=document.getElementById("adminPass").value;
+ if(u===ADMIN_USER&&p===ADMIN_PASS){
+ document.getElementById("adminPanel").classList.remove("hidden");
+ document.getElementById("loginMsg").innerText="Login Successful";
+ renderAdmin();
+ }else{
+ document.getElementById("loginMsg").innerText="Wrong Login";
+ }
 }
 
-localStorage.setItem('dasStudentName',name);
-localStorage.setItem('dasStudentClass',cls);
+function addMaterial(){
+ let title=document.getElementById("title").value.trim();
+ let cls=document.getElementById("className").value;
+ let cat=document.getElementById("category").value;
+ let link=document.getElementById("pdfLink").value.trim();
 
-openDashboard(name,cls);
+ if(!title||!link)return alert("Fill all fields");
+
+ try{
+ let url=new URL(link);
+ if(url.protocol!=="https:"&&url.protocol!=="http:"){
+ return alert("Enter a valid PDF link");
+ }
+ }catch(e){return alert("Enter a valid PDF URL");}
+
+ materials.push({title,cls,cat,link});
+ localStorage.setItem("dasMaterials",JSON.stringify(materials));
+ document.getElementById("title").value="";
+ document.getElementById("pdfLink").value="";
+ renderAdmin();
+ alert("Material Added");
 }
 
-function openDashboard(name,cls){
-
-document.getElementById('loginBox').classList.add('hidden');
-document.getElementById('dashboard').classList.remove('hidden');
-
-document.getElementById('welcomeName').textContent=name;
-document.getElementById('welcomeClass').textContent='Class '+cls;
-
-hideSections();
+function renderMaterials(){
+ let filter=document.getElementById("filterClass").value;
+ let list=document.getElementById("materialList");
+ list.innerHTML="";
+ materials.filter(m=>filter==="All"||m.cls===filter)
+ .forEach(m=>{
+ list.innerHTML+=`
+ <div class="material">
+ <h3>${escapeHTML(m.title)}</h3>
+ <p>${escapeHTML(m.cls)} | ${escapeHTML(m.cat)}</p>
+ <a href="${safeURL(m.link)}" target="_blank" rel="noopener">📖 Open / Download</a>
+ </div>`;
+ });
+ if(!list.innerHTML)list.innerHTML="<p>No materials added yet.</p>";
 }
 
-function logout(){
-
-localStorage.removeItem('dasStudentName');
-localStorage.removeItem('dasStudentClass');
-
-hideSections();
-
-document.getElementById('dashboard').classList.add('hidden');
-document.getElementById('loginBox').classList.remove('hidden');
-
-document.getElementById('studentName').value='';
-document.getElementById('studentClass').value='';
+function renderAdmin(){
+ let box=document.getElementById("adminMaterials");
+ if(!box)return;
+ box.innerHTML="<h3>Added Materials</h3>";
+ materials.forEach((m,i)=>{
+ box.innerHTML+=`
+ <div class="material">
+ ${escapeHTML(m.title)} - ${escapeHTML(m.cls)}
+ <button class="btn red" onclick="deleteMaterial(${i})">Delete</button>
+ </div>`;
+ });
 }
 
-function hideSections(){
-document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+function deleteMaterial(i){
+ if(confirm("Delete this material?")){
+ materials.splice(i,1);
+ localStorage.setItem("dasMaterials",JSON.stringify(materials));
+ renderAdmin();
+ }
 }
 
-function showSection(id){
-
-if(!localStorage.getItem('dasStudentName')) return;
-
-hideSections();
-
-const section=document.getElementById(id);
-
-if(section){
-section.classList.add('active');
-section.scrollIntoView({behavior:'smooth',block:'start'});
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
 }
-}
-
-function backToDashboard(){
-
-hideSections();
-
-document.getElementById('dashboard').scrollIntoView({
-behavior:'smooth',
-block:'start'
-});
+function safeURL(s){
+ try{
+ let u=new URL(s);
+ return ["https:","http:"].includes(u.protocol)?u.href:"#";
+ }catch(e){return "#";}
 }
 
-// AUTO LOGIN
-window.addEventListener('DOMContentLoaded',()=>{
-
-const name=localStorage.getItem('dasStudentName');
-const cls=localStorage.getItem('dasStudentClass');
-
-if(name && cls){
-openDashboard(name,cls);
-}
-
-});
-
-// ENGLISH MCQ QUIZ
-const questions=[
-{q:'What is the plural of Child?',a:['Childs','Children','Childes','Childrens'],c:1},
-{q:'Choose the correct verb: She ___ to school.',a:['go','going','goes','gone'],c:2},
-{q:'What is the opposite of Happy?',a:['Joyful','Sad','Glad','Kind'],c:1},
-{q:'Which is a noun?',a:['Beautiful','Quickly','Honesty','Run'],c:2},
-{q:'Choose the correct article: ___ apple.',a:['A','An','Thee','No article'],c:1}
+let vocab=[
+ ["Beautiful","সুন্দর"],["Brave","সাহসী"],
+ ["Honest","সৎ"],["Intelligent","বুদ্ধিমান"],
+ ["Knowledge","জ্ঞান"],["Success","সাফল্য"],
+ ["Improve","উন্নতি করা"],["Important","গুরুত্বপূর্ণ"]
 ];
 
-function loadQuiz(){
+document.getElementById("words").innerHTML=
+vocab.map(w=>"<p><b>"+w[0]+"</b> = "+w[1]+"</p>").join("");
 
-const area=document.getElementById('quizQuestions');
+let questions=[
+ {q:"What is the plural of Child?",o:["Childs","Children","Childes"],a:1},
+ {q:"Choose the correct article: ___ Apple",o:["A","An","The"],a:1},
+ {q:"Past tense of Go?",o:["Goed","Going","Went"],a:2},
+ {q:"Synonym of Happy?",o:["Sad","Glad","Angry"],a:1},
+ {q:"Which is a noun?",o:["Beautiful","Run","Teacher"],a:2}
+];
 
-area.innerHTML='';
+let qi=0,marks=0,answered=false;
 
-questions.forEach((q,i)=>{
-
-let html='<div class="lesson"><b>'+(i+1)+'. '+q.q+'</b>';
-
-q.a.forEach((a,j)=>{
-
-html+='<label style="display:block;margin:9px">';
-
-html+='<input style="width:auto" type="radio" name="q'+i+'" value="'+j+'"> '+a;
-
-html+='</label>';
-
-});
-
-html+='</div>';
-
-area.innerHTML+=html;
-
-});
-
+function loadQuestion(){
+ answered=false;
+ let q=questions[qi];
+ document.getElementById("question").innerHTML=
+ "<h3>"+(qi+1)+". "+q.q+"</h3>";
+ document.getElementById("options").innerHTML="";
+ q.o.forEach((op,i)=>{
+ let b=document.createElement("button");
+ b.className="btn";
+ b.style.display="block";
+ b.style.width="100%";
+ b.innerText=op;
+ b.onclick=()=>answer(i);
+ document.getElementById("options").appendChild(b);
+ });
+}
+function answer(i){
+ if(answered)return;
+ answered=true;
+ if(i===questions[qi].a)marks++;
+ document.getElementById("score").innerText=
+ i===questions[qi].a?"Correct Answer!":"Wrong Answer!";
+}
+function nextQuestion(){
+ if(!answered){
+ alert("Select an answer first");
+ return;
+ }
+ qi++;
+ if(qi>=questions.length){
+ document.getElementById("question").innerText="Quiz Completed!";
+ document.getElementById("options").innerHTML="";
+ document.getElementById("score").innerText=
+ "Your Score: "+marks+"/"+questions.length;
+ qi=0;marks=0;
+ }else loadQuestion();
 }
 
-function checkQuiz(){
+loadQuestion();
+show("home");
 
-let score=0;
-
-questions.forEach((q,i)=>{
-
-const ans=document.querySelector('input[name="q'+i+'"]:checked');
-
-if(ans && Number(ans.value)===q.c){
-score++;
+let saved=localStorage.getItem("dasStudent");
+if(saved){
+ document.getElementById("student").value=saved;
+ document.getElementById("welcome").innerText="Welcome back "+saved;
 }
-
-});
-
-document.getElementById('quizResult').textContent=
-'Your Score: '+score+' / '+questions.length;
-
-}
-
-loadQuiz();
-
-// DOUBT QUESTION - WHATSAPP
-function sendDoubt(){
-
-const name=document.getElementById('doubtName').value.trim();
-const doubt=document.getElementById('doubtText').value.trim();
-
-if(!name || !doubt){
-alert('Please enter your name and question.');
-return;
-}
-
-// Replace X with teacher WhatsApp number
-const teacherNumber='91XXXXXXXXXX';
-
-if(teacherNumber.includes('X')){
-alert('Teacher WhatsApp number has not been set yet.');
-return;
-}
-
-const message='DAS TUTORIAL English Doubt\nStudent: '+name+'\nQuestion: '+doubt;
-
-window.open(
-'https://wa.me/'+teacherNumber+'?text='+encodeURIComponent(message),
-'_blank'
-);
-
-}
-
-// SERVICE WORKER FOR PWA
-if('serviceWorker' in navigator){
-
-window.addEventListener('load',()=>{
-
-navigator.serviceWorker.register('./service-worker.js',{
-scope:'./'
-}).catch(error=>console.log('Service Worker Error:',error));
-
-});
-
-}
-
 </script>
-
 </body>
 </html>

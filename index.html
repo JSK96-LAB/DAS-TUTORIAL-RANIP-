@@ -134,6 +134,15 @@ footer {
 
 <div class="container" id="home">
 
+<div class="welcome">
+  <h2>Install DAS TUTORIAL App</h2>
+  <p>Install our app on your mobile for easy learning.</p>
+  <button id="installBtn" style="display:none">
+    📲 Install App
+  </button>
+  <p id="installMessage"></p>
+</div>
+
 <section class="welcome">
 <h2>Welcome to DAS TUTORIAL!</h2>
 <p>Your Online Learning Platform</p>
@@ -303,6 +312,29 @@ if ("serviceWorker" in navigator) {
       });
   });
 }
+let installPrompt;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+
+  const btn = document.getElementById("installBtn");
+  btn.style.display = "inline-block";
+
+  btn.addEventListener("click", async () => {
+    installPrompt.prompt();
+    const result = await installPrompt.userChoice;
+
+    document.getElementById("installMessage").innerText =
+      result.outcome === "accepted"
+      ? "App installation accepted!"
+      : "Installation cancelled.";
+
+    installPrompt = null;
+    btn.style.display = "none";
+  }, { once: true });
+});
+
 </script>
 
 </body>

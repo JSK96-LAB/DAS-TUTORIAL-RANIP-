@@ -156,41 +156,67 @@ window.addEventListener("DOMContentLoaded", () => {
 
 <!-- STUDENT LOGIN -->
 
-<div id="authBox">
+
+<div id="loginPage">
   <h2>🎓 DAS TUTORIAL (RANIP)</h2>
-  <h3>Student Registration</h3>
-
-  <input id="regName" placeholder="Student Name">
-  <select id="regClass">
-    <option value="">Select Class</option>
-    <option>V</option>
-    <option>VI</option>
-    <option>VII</option>
-    <option>VIII</option>
-    <option>IX</option>
-    <option>X</option>
-  </select>
-  <input id="regUser" placeholder="Create Username">
-  <input id="regPass" type="password" placeholder="Create Password">
-
-  <button onclick="registerStudent()">Register</button>
-
-  <hr>
-
   <h3>Student Login</h3>
-  <input id="loginUser" placeholder="Username">
-  <input id="loginPass" type="password" placeholder="Password">
-  <button onclick="loginStudent()">Login</button>
 
-  <p id="message"></p>
+  <input
+    type="text"
+    id="studentName"
+    placeholder="Enter Student Name"
+  >
+
+  <select id="studentClass">
+    <option value="">Select Class</option>
+    <option value="V">Class V</option>
+    <option value="VI">Class VI</option>
+    <option value="VII">Class VII</option>
+    <option value="VIII">Class VIII</option>
+    <option value="IX">Class IX</option>
+    <option value="X">Class X</option>
+  </select>
+
+  <button onclick="studentLogin()">LOGIN</button>
+  <p id="loginMessage"></p>
 </div>
 
-<div id="studentDashboard" style="display:none;">
+<div id="dashboard" style="display:none;">
   <h2>Welcome to DAS TUTORIAL!</h2>
-  <h3 id="studentInfo"></h3>
-  <button onclick="logoutStudent()">Logout</button>
+  <h3 id="welcomeStudent"></h3>
+
+  <button onclick="logout()">LOGOUT</button>
 </div>
 
+<script>
+function studentLogin() {
+  const name = document.getElementById("studentName").value.trim();
+  const cls = document.getElementById("studentClass").value;
+
+  if (!name || !cls) {
+    document.getElementById("loginMessage").innerText =
+      "Please enter your name and select class!";
+    return;
+  }
+
+  localStorage.setItem("studentName", name);
+  localStorage.setItem("studentClass", cls);
+
+  document.getElementById("loginPage").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+
+  document.getElementById("welcomeStudent").innerText =
+    name + " | Class " + cls;
+}
+
+function logout() {
+  localStorage.removeItem("studentName");
+  localStorage.removeItem("studentClass");
+
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("loginPage").style.display = "block";
+}
+</script>
 
 <!-- DASHBOARD -->
 <div id="dashboard" class="hidden">

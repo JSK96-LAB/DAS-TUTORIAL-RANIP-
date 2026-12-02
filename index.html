@@ -80,22 +80,42 @@ footer{text-align:center;padding:22px;color:#777}
 <div class="container">
 
 <!-- STUDENT LOGIN -->
-<div class="card" id="loginBox">
- <h2>🔐 Student Login</h2>
- <p>Enter your name and class to access your English study dashboard.</p>
- <input id="studentName" placeholder="Enter Student Name">
- <select id="studentClass">
-  <option value="">Select Your Class</option>
-  <option>Class V</option>
-  <option>Class VI</option>
-  <option>Class VII</option>
-  <option>Class VIII</option>
-  <option>Class IX</option>
-  <option>Class X</option>
- </select>
- <button onclick="login()">Login to Study</button>
- <p class="small">Demo login: this stores the student's name and class on this device only.</p>
+
+<div id="authBox">
+  <h2>🎓 DAS TUTORIAL (RANIP)</h2>
+  <h3>Student Registration</h3>
+
+  <input id="regName" placeholder="Student Name">
+  <select id="regClass">
+    <option value="">Select Class</option>
+    <option>V</option>
+    <option>VI</option>
+    <option>VII</option>
+    <option>VIII</option>
+    <option>IX</option>
+    <option>X</option>
+  </select>
+  <input id="regUser" placeholder="Create Username">
+  <input id="regPass" type="password" placeholder="Create Password">
+
+  <button onclick="registerStudent()">Register</button>
+
+  <hr>
+
+  <h3>Student Login</h3>
+  <input id="loginUser" placeholder="Username">
+  <input id="loginPass" type="password" placeholder="Password">
+  <button onclick="loginStudent()">Login</button>
+
+  <p id="message"></p>
 </div>
+
+<div id="studentDashboard" style="display:none;">
+  <h2>Welcome to DAS TUTORIAL!</h2>
+  <h3 id="studentInfo"></h3>
+  <button onclick="logoutStudent()">Logout</button>
+</div>
+
 
 <!-- DASHBOARD -->
 <div id="dashboard" class="hidden">

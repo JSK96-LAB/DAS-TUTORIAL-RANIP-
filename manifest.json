@@ -1,21 +1,22 @@
 
 {
-  "name": "DAS TUTORIAL RANIP",
+  "name": "DAS TUTORIAL (RANIP)",
   "short_name": "DAS TUTORIAL",
-  "start_url": "/DAS-TUTORIAL-RANIP/",
-  "scope": "/DAS-TUTORIAL-RANIP/",
+  "description": "English Learning App Class V to X",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
   "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1565c0",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

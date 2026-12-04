@@ -246,7 +246,7 @@ hr{border:0;border-top:1px solid #eee;margin:18px 0}
 <option value="worksheets">Worksheets</option>
 </select>
 
-<label>Choose PDF File from Device (Max 20 MB)</label>
+<label>Choose PDF File from Device (Max 15 MB)</label>
 <input id="materialFile" type="file" accept="application/pdf,.pdf">
 <p id="currentFileHint" class="small"></p>
 
@@ -520,7 +520,7 @@ Learn English with Confidence
 
 <script>
 // ==================================
-// 1. ADMIN, JSONBIN & GITHUB PDF CONFIG
+// 1. ADMIN, JSONBIN & APPS SCRIPT CONFIG
 // ==================================
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "s@123";
@@ -529,11 +529,8 @@ const ADMIN_PASS = "s@123";
 const CLOUD_BIN_ID = "$2a$10$F4XOEaoL73c88kUJMx99DuginS/2xoVY3CjVohBFIdhd7g911NMaW";
 const CLOUD_MASTER_KEY = "$2a$10$LQwU.5Je8YQ.3iRDoDAkSunSfebvhgBaD/sGd9vXL2mS8EV6bHWxC";
 
-// 2. GitHub Direct PDF Storage Credentials:
-const GITHUB_OWNER = "JSK96-LAB";
-const GITHUB_REPO = "DAS-TUTORIAL-RANIP-";
-const GITHUB_BRANCH = "main";
-const GITHUB_TOKEN = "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";
+// 2. Google Apps Script Web App URL:
+const PDF_UPLOAD_WORKER_URL = "https://script.google.com/macros/s/AKfycbwCGgDvoRxiMXvEn2z-M4cF-2QRbL-PeYD0UOzOVZWnODdLTYK9fm9k-uXkvVEI5X5s/exec";
 
 let isAdmin = false;
 
@@ -569,13 +566,17 @@ function isCloudConfigured(){
   );
 }
 
-function isGithubConfigured(){
-  const tk = GITHUB_TOKEN.trim();
-  return Boolean(tk && !tk.includes("YOUR_GITHUB_TOKEN_HERE"));
+function isWorkerConfigured(){
+  const wUrl = PDF_UPLOAD_WORKER_URL.trim();
+  return Boolean(
+    wUrl &&
+    !wUrl.includes("YOUR_APPS_SCRIPT_ID") &&
+    wUrl.startsWith("https://script.google.com/")
+  );
 }
 
 // ==================================
-// 2. DIRECT PDF UPLOAD TO GITHUB REPO
+// 2. DIRECT PDF UPLOAD VIA APPS SCRIPT
 // ==================================
 function fileToBase64(file){
   return new Promise((resolve, reject) => {
@@ -591,40 +592,29 @@ function fileToBase64(file){
   });
 }
 
-async function uploadPdfToGithub(file){
-  if(!isGithubConfigured()){
-    throw new Error("GITHUB_TOKEN is not configured in index.html!");
+async function uploadPdfViaWorker(file){
+  if(!isWorkerConfigured()){
+    throw new Error("PDF_UPLOAD_WORKER_URL is not configured in index.html!");
   }
-  if(file.size > 20 * 1024 * 1024){
-    throw new Error("PDF file size must be under 20 MB.");
+  if(file.size > 15 * 1024 * 1024){
+    throw new Error("PDF file size must be under 15 MB.");
   }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const filePath = `pdfs/${Date.now()}_${safeName}`;
-  const contentBase64 = await fileToBase64(file);
-
-  const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${filePath}`;
-  const res = await fetch(apiUrl, {
-    method: "PUT",
-    headers: {
-      "Authorization": `Bearer ${GITHUB_TOKEN.trim()}`,
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
+  const base64Content = await fileToBase64(file);
+  const res = await fetch(PDF_UPLOAD_WORKER_URL.trim(), {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({
-      message: `Upload PDF: ${safeName}`,
-      content: contentBase64,
-      branch: GITHUB_BRANCH
+      fileName: file.name,
+      base64Content
     })
   });
 
-  if(!res.ok){
-    const errObj = await res.json().catch(() => ({}));
-    throw new Error(errObj.message || `GitHub Upload Error (${res.status})`);
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok || data.error || !(data.downloadUrl || data.url)){
+    throw new Error(data.error || `Upload failed (${res.status})`);
   }
-
-  // Return direct GitHub Pages URL for the uploaded PDF
-  return `https://${GITHUB_OWNER.toLowerCase()}.github.io/${GITHUB_REPO}/${filePath}`;
+  return data.downloadUrl || data.url;
 }
 
 // ==================================
@@ -867,8 +857,8 @@ async function saveMaterial(){
   try{
     let finalUrl = existingUrl;
     if(file){
-      msgEl.textContent = "⏳ Uploading PDF file to server... Please wait.";
-      finalUrl = await uploadPdfToGithub(file);
+      msgEl.textContent = "⏳ Uploading PDF file to Google Drive... Please wait.";
+      finalUrl = await uploadPdfViaWorker(file);
     }
 
     const item = { title, cls, category, url: finalUrl };
@@ -958,7 +948,6 @@ function makeMaterialCard(m){
   link.style.borderRadius = '8px';
   link.style.textDecoration = 'none';
   link.style.fontWeight = 'bold';
-  link.style.marginTop = '4px';
 
   div.appendChild(title);
   div.appendChild(meta);
@@ -966,138 +955,146 @@ function makeMaterialCard(m){
   return div;
 }
 
-function renderAdminMaterials(){
-  const box = document.getElementById('adminMaterialList');
-  if(!box) return;
-  const filter = document.getElementById('adminFilter').value;
-  box.innerHTML = '';
+function renderStudentMaterials(){
+  const studentClass = localStorage.getItem('dasStudentClass') || '';
+  const map = {
+    ebooks: document.getElementById('ebookList'),
+    notes: document.getElementById('notesList'),
+    papers: document.getElementById('paperList'),
+    worksheets: document.getElementById('worksheetList')
+  };
 
-  const filtered = appData.materials
-    .map((m, index) => ({...m, index}))
-    .filter(m => filter === 'all' || m.cls === filter);
+  Object.values(map).forEach(el => { if(el) el.innerHTML = ''; });
 
-  if(filtered.length === 0){
-    box.textContent = 'No PDFs uploaded yet.';
-    return;
-  }
+  const filtered = appData.materials.filter(m =>
+    !studentClass || m.cls === 'ALL' || m.cls === studentClass
+  );
 
   filtered.forEach(m => {
-    const div = makeMaterialCard(m);
-    const actions = document.createElement('div');
-    actions.className = 'material-actions';
+    const target = map[m.category];
+    if(target) target.appendChild(makeMaterialCard(m));
+  });
 
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.className = 'orange-btn';
-    edit.textContent = '✏️ Edit';
-    edit.onclick = () => editMaterial(m.index);
-
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'red-btn';
-    del.textContent = '🗑 Delete';
-    del.onclick = () => deleteMaterial(m.index);
-
-    actions.appendChild(edit);
-    actions.appendChild(del);
-    div.appendChild(actions);
-    box.appendChild(div);
+  Object.entries(map).forEach(([, el]) => {
+    if(el && !el.children.length){
+      el.innerHTML = '<p class="small">No PDFs uploaded yet for this section.</p>';
+    }
   });
 }
 
-function renderCategory(category, elementId){
-  const box = document.getElementById(elementId);
-  if(!box) return;
-  box.innerHTML = '';
+function renderAdminMaterials(){
+  const listEl = document.getElementById('adminMaterialList');
+  const filterVal = document.getElementById('adminFilter').value;
+  if(!listEl) return;
+  listEl.innerHTML = '';
 
-  const cls = localStorage.getItem('dasStudentClass');
-  const filtered = appData.materials.filter(m =>
-    m.category === category && (m.cls === cls || m.cls === 'ALL')
-  );
+  const rows = appData.materials
+    .map((m, index) => ({ m, index }))
+    .filter(({ m }) => filterVal === 'all' || m.cls === filterVal);
 
-  if(filtered.length === 0){
-    box.textContent = 'No PDFs available for your class yet. Teacher will upload here.';
+  if(!rows.length){
+    listEl.innerHTML = '<p class="small">No PDFs uploaded yet.</p>';
     return;
   }
 
-  filtered.forEach(m => box.appendChild(makeMaterialCard(m)));
-}
+  rows.forEach(({ m, index }) => {
+    const card = makeMaterialCard(m);
+    const actions = document.createElement('div');
+    actions.className = 'material-actions';
 
-function renderStudentMaterials(){
-  renderCategory('notes', 'notesList');
-  renderCategory('ebooks', 'ebookList');
-  renderCategory('papers', 'paperList');
-  renderCategory('worksheets', 'worksheetList');
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'orange-btn';
+    editBtn.textContent = '✏️ Edit';
+    editBtn.onclick = () => editMaterial(index);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'red-btn';
+    delBtn.textContent = '🗑️ Delete';
+    delBtn.onclick = () => deleteMaterial(index);
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+    card.appendChild(actions);
+    listEl.appendChild(card);
+  });
 }
 
 // ==================================
-// 6. QUIZ MANAGER
+// 6. MCQ QUIZ MANAGER & STUDENT QUIZ
 // ==================================
 async function saveQuizQuestion(){
   if(!isAdmin) return alert("Admin Login Required");
   const q = document.getElementById('quizQ').value.trim();
-  const a = [
+  const opts = [
     document.getElementById('quizOpt0').value.trim(),
     document.getElementById('quizOpt1').value.trim(),
     document.getElementById('quizOpt2').value.trim(),
     document.getElementById('quizOpt3').value.trim()
   ];
   const c = Number(document.getElementById('quizCorrect').value);
+  const editIndex = Number(document.getElementById('editQuizIndex').value);
+  const msgEl = document.getElementById('quizAdminMsg');
 
-  if(!q || a.some(opt => !opt)) return alert("Please enter question and all 4 options.");
+  if(!q || opts.some(o => !o)){
+    return alert("Please enter the question and all 4 options.");
+  }
 
-  const idx = Number(document.getElementById('editQuizIndex').value);
-  if(idx >= 0 && idx < appData.quiz.length){
-    appData.quiz[idx] = { q, a, c };
+  const item = { q, a: opts, c };
+  if(editIndex >= 0 && editIndex < appData.quiz.length){
+    appData.quiz[editIndex] = item;
   }else{
-    appData.quiz.push({ q, a, c });
+    appData.quiz.push(item);
   }
 
   const ok = await pushToCloud();
-  document.getElementById('quizAdminMsg').textContent = ok ? "✅ Quiz Question Saved Live!" : "⚠️ Saved locally.";
-  cancelQuizEdit(false);
+  msgEl.textContent = ok ? "✅ Quiz Question Saved!" : "⚠️ Saved locally.";
+  cancelQuizEdit();
 }
 
-function cancelQuizEdit(clearMsg = true){
+function cancelQuizEdit(){
   document.getElementById('quizQ').value = '';
-  ['quizOpt0','quizOpt1','quizOpt2','quizOpt3'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('quizOpt0').value = '';
+  document.getElementById('quizOpt1').value = '';
+  document.getElementById('quizOpt2').value = '';
+  document.getElementById('quizOpt3').value = '';
   document.getElementById('quizCorrect').value = '0';
   document.getElementById('editQuizIndex').value = '-1';
   document.getElementById('saveQuizBtn').textContent = '➕ ADD QUIZ QUESTION';
   document.getElementById('cancelQuizEditBtn').classList.add('hidden');
-  if(clearMsg) document.getElementById('quizAdminMsg').textContent = '';
 }
 
-function editQuizQuestion(idx){
-  const item = appData.quiz[idx];
+function editQuizQuestion(index){
+  const item = appData.quiz[index];
   if(!item) return;
   document.getElementById('quizQ').value = item.q;
-  item.a.forEach((val, i) => {
-    const el = document.getElementById('quizOpt' + i);
-    if(el) el.value = val;
-  });
+  document.getElementById('quizOpt0').value = item.a[0] || '';
+  document.getElementById('quizOpt1').value = item.a[1] || '';
+  document.getElementById('quizOpt2').value = item.a[2] || '';
+  document.getElementById('quizOpt3').value = item.a[3] || '';
   document.getElementById('quizCorrect').value = String(item.c);
-  document.getElementById('editQuizIndex').value = idx;
+  document.getElementById('editQuizIndex').value = index;
   document.getElementById('saveQuizBtn').textContent = '💾 UPDATE QUESTION';
   document.getElementById('cancelQuizEditBtn').classList.remove('hidden');
-  document.getElementById('quizQ').scrollIntoView({behavior:'smooth'});
 }
 
-async function deleteQuizQuestion(idx){
+async function deleteQuizQuestion(index){
+  if(!isAdmin) return;
   if(!confirm("Delete this quiz question?")) return;
-  appData.quiz.splice(idx, 1);
+  appData.quiz.splice(index, 1);
+  if(!appData.quiz.length) appData.quiz = [...DEFAULT_QUIZ];
   await pushToCloud();
 }
 
 function renderAdminQuizList(){
-  const box = document.getElementById('adminQuizList');
-  if(!box) return;
-  box.innerHTML = '';
+  const el = document.getElementById('adminQuizList');
+  if(!el) return;
+  el.innerHTML = '';
   appData.quiz.forEach((item, idx) => {
     const div = document.createElement('div');
-    div.className = 'material-item';
-    div.innerHTML = `<strong>${idx + 1}. ${item.q}</strong><br><span class="small">Answer: ${item.a[item.c]}</span>`;
-
+    div.className = 'lesson';
+    div.innerHTML = `<b>Q${idx + 1}:</b> ${item.q}<br><span class="small">Answer: ${item.a[item.c] || ''}</span>`;
     const actions = document.createElement('div');
     actions.className = 'material-actions';
 
@@ -1110,121 +1107,137 @@ function renderAdminQuizList(){
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'red-btn';
-    delBtn.textContent = '🗑 Delete';
+    delBtn.textContent = '🗑️ Delete';
     delBtn.onclick = () => deleteQuizQuestion(idx);
 
     actions.appendChild(editBtn);
     actions.appendChild(delBtn);
     div.appendChild(actions);
-    box.appendChild(div);
+    el.appendChild(div);
   });
 }
 
 function loadQuiz(){
-  const area = document.getElementById('quizQuestions');
-  if(!area) return;
-  area.innerHTML = '';
+  const container = document.getElementById('quizQuestions');
+  if(!container) return;
+  container.innerHTML = '';
+  appData.quiz.forEach((item, idx) => {
+    const box = document.createElement('div');
+    box.className = 'lesson';
+    const qTitle = document.createElement('div');
+    qTitle.innerHTML = `<b>${idx + 1}. ${item.q}</b>`;
+    box.appendChild(qTitle);
 
-  appData.quiz.forEach((q, i) => {
-    const div = document.createElement('div');
-    div.className = 'lesson';
-
-    const title = document.createElement('b');
-    title.textContent = (i + 1) + '. ' + q.q;
-    div.appendChild(title);
-
-    q.a.forEach((a, j) => {
-      const label = document.createElement('label');
-      label.style.display = 'block';
-      label.style.margin = '9px';
-
+    item.a.forEach((opt, oIdx) => {
+      const lbl = document.createElement('label');
+      lbl.style.display = 'block';
+      lbl.style.margin = '6px 0';
       const radio = document.createElement('input');
-      radio.style.width = 'auto';
       radio.type = 'radio';
-      radio.name = 'q' + i;
-      radio.value = j;
-
-      label.appendChild(radio);
-      label.appendChild(document.createTextNode(' ' + a));
-      div.appendChild(label);
+      radio.name = `q_${idx}`;
+      radio.value = String(oIdx);
+      radio.style.width = 'auto';
+      lbl.appendChild(radio);
+      lbl.appendChild(document.createTextNode(' ' + opt));
+      box.appendChild(lbl);
     });
 
-    area.appendChild(div);
+    container.appendChild(box);
   });
 }
 
 function checkQuiz(){
   let score = 0;
-  appData.quiz.forEach((q, i) => {
-    const ans = document.querySelector('input[name="q' + i + '"]:checked');
-    if(ans && Number(ans.value) === q.c) score++;
+  appData.quiz.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+    if(selected && Number(selected.value) === Number(item.c)){
+      score++;
+    }
   });
-  document.getElementById('quizResult').textContent = 'Your Score: ' + score + ' / ' + appData.quiz.length;
+  document.getElementById('quizResult').textContent = `Your Score: ${score} / ${appData.quiz.length}`;
 }
 
 // ==================================
-// 7. SPOKEN / VOCAB / GRAMMAR MANAGER
+// 7. LESSONS, WHATSAPP & NAVIGATION
 // ==================================
 async function saveLesson(){
   if(!isAdmin) return alert("Admin Login Required");
   const section = document.getElementById('lessonSection').value;
   const title = document.getElementById('lessonTitle').value.trim();
   const body = document.getElementById('lessonBody').value.trim();
+  const editIndex = Number(document.getElementById('editLessonIndex').value);
+  const msgEl = document.getElementById('lessonAdminMsg');
 
-  if(!title) return alert("Please enter a heading/title.");
+  if(!title) return alert("Please enter a heading or title.");
 
-  const idx = Number(document.getElementById('editLessonIndex').value);
-  if(idx >= 0 && idx < appData.lessons.length){
-    appData.lessons[idx] = { section, title, body };
+  const item = { section, title, body };
+  if(editIndex >= 0 && editIndex < appData.lessons.length){
+    appData.lessons[editIndex] = item;
   }else{
-    appData.lessons.push({ section, title, body });
+    appData.lessons.push(item);
   }
 
   const ok = await pushToCloud();
-  document.getElementById('lessonAdminMsg').textContent = ok ? "✅ Content Published Live!" : "⚠️ Saved locally.";
-  cancelLessonEdit(false);
+  msgEl.textContent = ok ? "✅ Lesson Saved!" : "⚠️ Saved locally.";
+  cancelLessonEdit();
 }
 
-function cancelLessonEdit(clearMsg = true){
+function cancelLessonEdit(){
   document.getElementById('lessonTitle').value = '';
   document.getElementById('lessonBody').value = '';
   document.getElementById('editLessonIndex').value = '-1';
   document.getElementById('saveLessonBtn').textContent = '➕ ADD CONTENT';
   document.getElementById('cancelLessonEditBtn').classList.add('hidden');
-  if(clearMsg) document.getElementById('lessonAdminMsg').textContent = '';
 }
 
-function editLesson(idx){
-  const item = appData.lessons[idx];
+function editLesson(index){
+  const item = appData.lessons[index];
   if(!item) return;
   document.getElementById('lessonSection').value = item.section;
   document.getElementById('lessonTitle').value = item.title;
   document.getElementById('lessonBody').value = item.body || '';
-  document.getElementById('editLessonIndex').value = idx;
+  document.getElementById('editLessonIndex').value = index;
   document.getElementById('saveLessonBtn').textContent = '💾 UPDATE CONTENT';
   document.getElementById('cancelLessonEditBtn').classList.remove('hidden');
-  document.getElementById('lessonTitle').scrollIntoView({behavior:'smooth'});
 }
 
-async function deleteLesson(idx){
-  if(!confirm("Delete this item?")) return;
-  appData.lessons.splice(idx, 1);
+async function deleteLesson(index){
+  if(!isAdmin) return;
+  if(!confirm("Delete this lesson?")) return;
+  appData.lessons.splice(index, 1);
   await pushToCloud();
 }
 
+function renderCustomLessons(){
+  const targets = {
+    spoken: document.getElementById('customSpokenList'),
+    vocab: document.getElementById('customVocabList'),
+    grammar: document.getElementById('customGrammarList')
+  };
+  Object.values(targets).forEach(el => { if(el) el.innerHTML = ''; });
+
+  appData.lessons.forEach(item => {
+    const el = targets[item.section];
+    if(!el) return;
+    const div = document.createElement('div');
+    div.className = 'lesson';
+    div.innerHTML = `<b>${item.title}</b>${item.body ? `<div class="small" style="margin-top:5px">${item.body}</div>` : ''}`;
+    el.appendChild(div);
+  });
+}
+
 function renderAdminLessonList(){
-  const box = document.getElementById('adminLessonList');
-  if(!box) return;
-  box.innerHTML = '';
-  if(appData.lessons.length === 0){
-    box.textContent = 'No custom lessons added yet.';
+  const el = document.getElementById('adminLessonList');
+  if(!el) return;
+  el.innerHTML = '';
+  if(!appData.lessons.length){
+    el.innerHTML = '<p class="small">No custom lessons added yet.</p>';
     return;
   }
   appData.lessons.forEach((item, idx) => {
     const div = document.createElement('div');
-    div.className = 'material-item';
-    div.innerHTML = `<span class="badge">${item.section.toUpperCase()}</span> <strong>${item.title}</strong><p class="small">${item.body || ''}</p>`;
-
+    div.className = 'lesson';
+    div.innerHTML = `<span class="badge">${item.section}</span> <b>${item.title}</b>${item.body ? `<div class="small">${item.body}</div>` : ''}`;
     const actions = document.createElement('div');
     actions.className = 'material-actions';
 
@@ -1237,110 +1250,69 @@ function renderAdminLessonList(){
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'red-btn';
-    delBtn.textContent = '🗑 Delete';
+    delBtn.textContent = '🗑️ Delete';
     delBtn.onclick = () => deleteLesson(idx);
 
     actions.appendChild(editBtn);
     actions.appendChild(delBtn);
     div.appendChild(actions);
-    box.appendChild(div);
+    el.appendChild(div);
   });
 }
 
-function renderCustomLessons(){
-  const map = {
-    spoken: 'customSpokenList',
-    vocab: 'customVocabList',
-    grammar: 'customGrammarList'
-  };
-  Object.values(map).forEach(id => {
-    const el = document.getElementById(id);
-    if(el) el.innerHTML = '';
-  });
-  appData.lessons.forEach(item => {
-    const target = document.getElementById(map[item.section]);
-    if(!target) return;
-    const div = document.createElement('div');
-    div.className = 'lesson';
-    const b = document.createElement('b');
-    b.textContent = item.title;
-    div.appendChild(b);
-    if(item.body){
-      const p = document.createElement('div');
-      p.style.marginTop = '5px';
-      p.textContent = item.body;
-      div.appendChild(p);
-    }
-    target.appendChild(div);
-  });
-}
-
-// ==================================
-// 8. WHATSAPP DOUBT & NAVIGATION
-// ==================================
 async function saveWhatsappNumber(){
-  if(!isAdmin) return;
-  const num = document.getElementById('adminWhatsappInput').value.replace(/\D/g, '');
-  if(num.length < 10) return alert("Enter a valid WhatsApp number with country code (e.g. 919876543210)");
+  if(!isAdmin) return alert("Admin Login Required");
+  const num = document.getElementById('adminWhatsappInput').value.trim().replace(/\D/g, '');
+  const msg = document.getElementById('whatsappSaveMsg');
+  if(num.length < 10){
+    return alert("Please enter a valid WhatsApp number with country code (e.g. 919876543210).");
+  }
   appData.whatsapp = num;
   const ok = await pushToCloud();
-  document.getElementById('whatsappSaveMsg').textContent = ok ? "✅ WhatsApp Number Updated Live!" : "⚠️ Saved locally.";
+  msg.textContent = ok ? "✅ WhatsApp Number Saved!" : "⚠️ Saved locally.";
 }
 
 function sendDoubt(){
-  const name = document.getElementById('doubtName').value.trim();
+  const name = document.getElementById('doubtName').value.trim() || localStorage.getItem('dasStudentName') || 'Student';
+  const cls = localStorage.getItem('dasStudentClass') || '';
   const doubt = document.getElementById('doubtText').value.trim();
+  if(!doubt) return alert("Please write your question first.");
 
-  if(!name || !doubt) return alert('Please enter your name and question.');
-
-  const teacherNumber = (appData.whatsapp || '91XXXXXXXXXX').replace(/\D/g, '');
-  if(!teacherNumber || teacherNumber.length < 10){
-    return alert('Teacher WhatsApp number has not been set in Admin Panel yet.');
+  const wa = (appData.whatsapp || '').replace(/\D/g, '');
+  if(!wa || wa.includes('X')){
+    return alert("Admin has not set a WhatsApp number yet.");
   }
 
-  const message = 'DAS TUTORIAL English Doubt\nStudent: ' + name + '\nQuestion: ' + doubt;
-  window.open('https://wa.me/' + teacherNumber + '?text=' + encodeURIComponent(message), '_blank');
+  const text = `DAS TUTORIAL (RANIP) Doubt%0AName: ${encodeURIComponent(name)}%0AClass: ${encodeURIComponent(cls)}%0AQuestion: ${encodeURIComponent(doubt)}`;
+  window.open(`https://wa.me/${wa}?text=${text}`, '_blank', 'noopener');
 }
 
 function hideSections(){
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 }
 
-async function showSection(id){
-  if(!localStorage.getItem('dasStudentName')) return;
+function showSection(id){
+  document.getElementById('dashboard').classList.add('hidden');
   hideSections();
-  const section = document.getElementById(id);
-  if(section){
-    section.classList.add('active');
-    section.scrollIntoView({behavior:'smooth', block:'start'});
-  }
-  await syncFromCloud();
+  const sec = document.getElementById(id);
+  if(sec) sec.classList.add('active');
 }
 
 function backToDashboard(){
   hideSections();
-  document.getElementById('dashboard').scrollIntoView({behavior:'smooth', block:'start'});
+  document.getElementById('dashboard').classList.remove('hidden');
+  renderAllViews();
 }
 
-// ==================================
-// 9. APP STARTUP
-// ==================================
-window.addEventListener('DOMContentLoaded', async () => {
-  if('serviceWorker' in navigator){
-    navigator.serviceWorker.getRegistrations().then(regs => {
-      regs.forEach(reg => reg.unregister());
-    }).catch(()=>{});
-  }
-
+// Initial boot
+(async function init(){
   await syncFromCloud();
-
-  const name = localStorage.getItem('dasStudentName');
-  const cls = localStorage.getItem('dasStudentClass');
-  if(name && cls){
-    openDashboard(name, cls);
+  const savedName = localStorage.getItem('dasStudentName');
+  const savedClass = localStorage.getItem('dasStudentClass');
+  if(savedName && savedClass){
+    openDashboard(savedName, savedClass);
   }
-});
+})();
 </script>
-
 </body>
 </html>

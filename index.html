@@ -594,27 +594,76 @@ function fileToBase64(file){
 
 async function uploadPdfViaWorker(file){
   if(!isWorkerConfigured()){
-    throw new Error("PDF_UPLOAD_WORKER_URL is not configured in index.html!");
+    throw new Error("Apps Script URL is not configured.");
   }
-  if(file.size > 15 * 1024 * 1024){
-    throw new Error("PDF file size must be under 15 MB.");
+
+  if(file.size > 5 * 1024 * 1024){
+    throw new Error("প্রথমে ৫ MB-এর কম PDF Upload করুন।");
   }
 
   const base64Content = await fileToBase64(file);
-  const res = await fetch(PDF_UPLOAD_WORKER_URL.trim(), {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      fileName: file.name,
-      base64Content
-    })
-  });
 
-  const data = await res.json().catch(() => ({}));
-  if(!res.ok || data.error || !(data.downloadUrl || data.url)){
-    throw new Error(data.error || `Upload failed (${res.status})`);
-  }
-  return data.downloadUrl || data.url;
+  return new Promise((resolve, reject) => {
+    const iframe = document.createElement("iframe");
+    const form = document.createElement("form");
+    const payloadInput = document.createElement("input");
+    const frameName = "dasUploadFrame_" + Date.now();
+
+    iframe.name = frameName;
+    iframe.style.display = "none";
+
+    form.method = "POST";
+    form.action = PDF_UPLOAD_WORKER_URL.trim();
+    form.target = frameName;
+    form.style.display = "none";
+
+    payloadInput.type = "hidden";
+    payloadInput.name = "payload";
+    payloadInput.value = JSON.stringify({
+      fileName: file.name,
+      base64Content: base64Content
+    });
+
+    form.appendChild(payloadInput);
+    document.body.appendChild(iframe);
+    document.body.appendChild(form);
+
+    let finished = false;
+
+    function cleanup(){
+      window.removeEventListener("message", receiveMessage);
+      form.remove();
+      iframe.remove();
+      clearTimeout(timer);
+    }
+
+    function receiveMessage(event){
+      const data = event.data;
+
+      if(!data || data.type !== "DAS_PDF_UPLOAD_RESULT") return;
+      if(finished) return;
+
+      finished = true;
+      cleanup();
+
+      if(data.success && (data.downloadUrl || data.url)){
+        resolve(data.downloadUrl || data.url);
+      }else{
+        reject(new Error(data.error || "Google Drive PDF upload failed."));
+      }
+    }
+
+    window.addEventListener("message", receiveMessage);
+
+    const timer = setTimeout(() => {
+      if(finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("Upload response আসেনি। Apps Script deployment ও permissions পরীক্ষা করুন।"));
+    }, 120000);
+
+    form.submit();
+  });
 }
 
 // ==================================

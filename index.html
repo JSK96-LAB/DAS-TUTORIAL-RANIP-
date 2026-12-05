@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -396,9 +395,11 @@ Learn English with Confidence
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "s@123";
 
-// আপনার JSONBin.io এর আসল Bin ID এবং Master Key এখানে বসান:
+// JSONBin.io Credentials:
 const CLOUD_BIN_ID = "6b11a4409ae09061bb9553bd";
 const CLOUD_MASTER_KEY = "$2a$10$LQwU.5Je8YQ.3iRDoDAkSunSfebvhgBaD/sGd9vXL2mS8EV6bHWxC";
+
+// Updated Google Apps Script Web App URL:
 const PDF_UPLOAD_WORKER_URL = "https://script.google.com/macros/s/AKfycbxA5Z_AVNQt16B_ne4xWLDeHyLSQ3A4V0a8zPBu9Y3cd2JEZre8F5bRt6j60z1DSaykLA/exec";
 
 let isAdmin = false;
@@ -411,6 +412,20 @@ const DEFAULT_QUIZ = [
 ];
 
 let appData = { materials: [], quiz: [...DEFAULT_QUIZ], lessons: [], whatsapp: "91XXXXXXXXXX" };
+
+const memStore = {};
+function safeGet(key){
+  try{ return window.localStorage.getItem(key); }
+  catch(e){ return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null; }
+}
+function safeSet(key, val){
+  memStore[key] = String(val);
+  try{ window.localStorage.setItem(key, String(val)); }catch(e){}
+}
+function safeDel(key){
+  delete memStore[key];
+  try{ window.localStorage.removeItem(key); }catch(e){}
+}
 
 function setStatus(text, isError = false){
   const el = document.getElementById('cloudStatusText');
@@ -443,115 +458,44 @@ function fileToBase64(file){
   });
 }
 
-function getAdminToken() {
-  return localStorage.getItem("adminToken");
-}
-
-async function uploadPdfViaWorker(file) {
-
-  console.log("📂 Received File:", file);
-
-  if (!file) {
-    throw new Error("No PDF file selected.");
-  }
-
-  if (!isWorkerConfigured()) {
-    throw new Error("PDF_UPLOAD_WORKER_URL is not configured.");
-  }
-
-  if (file.size > 15 * 1024 * 1024) {
-    throw new Error("PDF file size must be under 15 MB.");
-  }
-
-  if (file.type !== "application/pdf") {
-    throw new Error("Please select a valid PDF file.");
-  }
-
-  // Get Admin Token
-  // const token = getAdminToken();
-
-  // if (!token) {
-  //   throw new Error("Admin login required. Please login again.");
-  // }
-
-  console.log("📄 File Name:", file.name);
-  console.log("📦 File Size:", file.size);
-  console.log("🔐 Admin Token Available:", !!token);
-
-  // Convert PDF to Base64
-  console.log("⏳ Converting PDF...");
+async function uploadPdfViaWorker(file){
+  if(!file) throw new Error("No PDF file selected.");
+  if(!isWorkerConfigured()) throw new Error("PDF_UPLOAD_WORKER_URL is not configured.");
+  if(file.size > 15 * 1024 * 1024) throw new Error("PDF file size must be under 15 MB.");
 
   const base64Content = await fileToBase64(file);
-
-  console.log("✅ Base64 Generated:", !!base64Content);
-  console.log("📏 Base64 Length:", base64Content.length);
-
-  // Prepare Payload
   const payload = {
     action: "upload",
     requestId: "PDF_" + Date.now(),
-    token: token,
     fileName: file.name,
     base64Content: base64Content
   };
 
-  console.log("🚀 Uploading PDF:", {
-    action: payload.action,
-    requestId: payload.requestId,
-    fileName: payload.fileName,
-    tokenAvailable: !!payload.token,
-    base64Length: payload.base64Content.length
+  const res = await fetch(PDF_UPLOAD_WORKER_URL.trim(), {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    redirect: "follow"
   });
 
-  try {
-
-    const res = await fetch(
-      PDF_UPLOAD_WORKER_URL.trim(),
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify(payload),
-        redirect: "follow"
-      }
-    );
-
-    console.log("🌐 Response Status:", res.status);
-
-    const data = await res.json();
-
-    console.log("📥 Server Response:", data);
-
-    if (!res.ok || !data.success) {
-      throw new Error(
-        data.error || "PDF upload failed."
-      );
-    }
-
-    const downloadUrl =
-      data.data?.downloadUrl ||
-      data.data?.url;
-
-    if (!downloadUrl) {
-      throw new Error("Download URL missing.");
-    }
-
-    console.log("✅ PDF Uploaded:", downloadUrl);
-
-    return downloadUrl;
-
-  } catch (error) {
-
-    console.error("❌ PDF Upload Error:", error);
-
-    throw error;
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok || data.error || data.success === false){
+    throw new Error(data.error || `PDF upload failed (${res.status}).`);
   }
+
+  const downloadUrl =
+    data.data?.downloadUrl ||
+    data.data?.url ||
+    data.downloadUrl ||
+    data.url;
+
+  if(!downloadUrl) throw new Error("Download URL missing in response.");
+  return downloadUrl;
 }
 
 function loadLocalCache(){
   try{
-    const raw = localStorage.getItem("dasTutorialMasterDB");
+    const raw = safeGet("dasTutorialMasterDB");
     if(raw){
       const parsed = JSON.parse(raw);
       appData.materials = Array.isArray(parsed.materials) ? parsed.materials : [];
@@ -563,7 +507,7 @@ function loadLocalCache(){
 }
 
 function saveLocalCache(){
-  localStorage.setItem("dasTutorialMasterDB", JSON.stringify(appData));
+  safeSet("dasTutorialMasterDB", JSON.stringify(appData));
 }
 
 async function syncFromCloud(){
@@ -591,7 +535,7 @@ async function syncFromCloud(){
 
     if(!res.ok){
       if(res.status === 401 || res.status === 403) throw new Error("ভুল Master Key (401/403)");
-      if(res.status === 400 || res.status === 404) throw new Error("ভুল Bin ID বা Bin পাওয়া যায়নি (404)");
+      if(res.status === 400 || res.status === 404) throw new Error("ভুল Bin ID বা Bin পাওয়া যায়নি (404)");
       throw new Error(`HTTP ${res.status}`);
     }
 
@@ -613,7 +557,7 @@ async function syncFromCloud(){
     return true;
   }catch(err){
     clearTimeout(timer);
-    const reason = err.name === "AbortError" ? "Request Timeout (নেটওয়ার্ক স্লো বা ব্লকড)" : err.message;
+    const reason = err.name === "AbortError" ? "Request Timeout (নেটওয়ার্ক স্লো বা ব্লকড)" : err.message;
     setStatus(`🔴 Cloud Sync Error: ${reason}`, true);
     renderAllViews();
     return false;
@@ -666,8 +610,8 @@ function login(){
   const cls = document.getElementById('studentClass').value;
   const msg = document.getElementById('loginMessage');
   if(!name || !cls){ msg.textContent = 'Please enter your name and select your class.'; return; }
-  localStorage.setItem('dasStudentName', name);
-  localStorage.setItem('dasStudentClass', cls);
+  safeSet('dasStudentName', name);
+  safeSet('dasStudentClass', cls);
   openDashboard(name, cls);
 }
 
@@ -683,8 +627,8 @@ async function openDashboard(name, cls){
 }
 
 function logout(){
-  localStorage.removeItem('dasStudentName');
-  localStorage.removeItem('dasStudentClass');
+  safeDel('dasStudentName');
+  safeDel('dasStudentClass');
   hideSections();
   document.getElementById('dashboard').classList.add('hidden');
   document.getElementById('loginBox').classList.remove('hidden');
@@ -762,7 +706,7 @@ async function saveMaterial(){
     let finalUrl = existingUrl;
     if(file){
       msgEl.textContent = "⏳ Uploading PDF file...";
-     finalUrl = await uploadPdfViaWorker(file);
+      finalUrl = await uploadPdfViaWorker(file);
     }
     const item = { title, cls, category, url: finalUrl };
     if(editIndex >= 0 && editIndex < appData.materials.length) appData.materials[editIndex] = item;
@@ -834,7 +778,7 @@ function makeMaterialCard(m){
 }
 
 function renderStudentMaterials(){
-  const studentClass = localStorage.getItem('dasStudentClass') || '';
+  const studentClass = safeGet('dasStudentClass') || '';
   const map = {
     ebooks: document.getElementById('ebookList'),
     notes: document.getElementById('notesList'),
@@ -842,230 +786,41 @@ function renderStudentMaterials(){
     worksheets: document.getElementById('worksheetList')
   };
   Object.values(map).forEach(el => { if(el) el.innerHTML = ''; });
-  appData.materials
-    .filter(m => m.cls === 'ALL' || !studentClass || m.cls === studentClass)
-    .forEach(m => { if(map[m.category]) map[m.category].appendChild(makeMaterialCard(m)); });
+
+  const filtered = appData.materials.filter(m =>
+    !studentClass || m.cls === 'ALL' || m.cls === studentClass
+  );
+
+  filtered.forEach(m => {
+    const target = map[m.category];
+    if(target) target.appendChild(makeMaterialCard(m));
+  });
+
   Object.values(map).forEach(el => {
-    if(el && !el.children.length) el.innerHTML = '<p class="small">No materials uploaded for your class yet.</p>';
+    if(el && !el.children.length){
+      el.innerHTML = '<p class="small">No PDFs uploaded yet for this section.</p>';
+    }
   });
 }
 
 function renderAdminMaterials(){
-  const list = document.getElementById('adminMaterialList');
-  if(!list) return;
-  const filter = document.getElementById('adminFilter').value;
-  list.innerHTML = '';
-  appData.materials.forEach((m, idx) => {
-    if(filter !== 'all' && m.cls !== filter) return;
+  const listEl = document.getElementById('adminMaterialList');
+  const filterVal = document.getElementById('adminFilter').value;
+  if(!listEl) return;
+  listEl.innerHTML = '';
+
+  const rows = appData.materials
+    .map((m, index) => ({ m, index }))
+    .filter(({ m }) => filterVal === 'all' || m.cls === filterVal);
+
+  if(!rows.length){
+    listEl.innerHTML = '<p class="small">No PDFs uploaded yet.</p>';
+    return;
+  }
+
+  rows.forEach(({ m, index }) => {
     const card = makeMaterialCard(m);
     const actions = document.createElement('div');
     actions.className = 'material-actions';
-    const eBtn = document.createElement('button');
-    eBtn.type = 'button'; eBtn.className = 'orange-btn'; eBtn.textContent = '✏️ Edit'; eBtn.onclick = () => editMaterial(idx);
-    const dBtn = document.createElement('button');
-    dBtn.type = 'button'; dBtn.className = 'red-btn'; dBtn.textContent = '🗑️ Delete'; dBtn.onclick = () => deleteMaterial(idx);
-    actions.appendChild(eBtn); actions.appendChild(dBtn);
-    card.appendChild(actions);
-    list.appendChild(card);
-  });
-  if(!list.children.length) list.innerHTML = '<p class="small">No uploaded items found.</p>';
-}
 
-async function saveQuizQuestion(){
-  const q = document.getElementById('quizQ').value.trim();
-  const a = [0,1,2,3].map(i => document.getElementById('quizOpt'+i).value.trim());
-  const c = Number(document.getElementById('quizCorrect').value);
-  const editIndex = Number(document.getElementById('editQuizIndex').value);
-  if(!q || a.some(x => !x)) return alert("Fill question and all 4 options.");
-  if(editIndex >= 0 && editIndex < appData.quiz.length) appData.quiz[editIndex] = { q, a, c };
-  else appData.quiz.push({ q, a, c });
-  await pushToCloud();
-  cancelQuizEdit();
-}
-
-function cancelQuizEdit(){
-  [0,1,2,3].forEach(i => document.getElementById('quizOpt'+i).value = '');
-  document.getElementById('quizQ').value = '';
-  document.getElementById('quizCorrect').value = '0';
-  document.getElementById('editQuizIndex').value = '-1';
-  document.getElementById('saveQuizBtn').textContent = '➕ ADD QUIZ QUESTION';
-  document.getElementById('cancelQuizEditBtn').classList.add('hidden');
-}
-
-function editQuizQuestion(idx){
-  const item = appData.quiz[idx];
-  if(!item) return;
-  document.getElementById('quizQ').value = item.q;
-  item.a.forEach((opt, i) => document.getElementById('quizOpt'+i).value = opt);
-  document.getElementById('quizCorrect').value = String(item.c);
-  document.getElementById('editQuizIndex').value = idx;
-  document.getElementById('saveQuizBtn').textContent = '💾 UPDATE QUESTION';
-  document.getElementById('cancelQuizEditBtn').classList.remove('hidden');
-}
-
-async function deleteQuizQuestion(idx){
-  if(!confirm("Delete this question?")) return;
-  appData.quiz.splice(idx, 1);
-  await pushToCloud();
-}
-
-function renderAdminQuizList(){
-  const box = document.getElementById('adminQuizList');
-  if(!box) return;
-  box.innerHTML = '';
-  appData.quiz.forEach((item, idx) => {
-    const div = document.createElement('div');
-    div.className = 'material-item';
-    div.innerHTML = `<b>Q${idx + 1}:</b> ${item.q}<br><span class="small">Answer: ${item.a[item.c]}</span>`;
-    const actions = document.createElement('div');
-    actions.className = 'material-actions';
-    const eBtn = document.createElement('button');
-    eBtn.type = 'button'; eBtn.className = 'orange-btn'; eBtn.textContent = '✏️ Edit'; eBtn.onclick = () => editQuizQuestion(idx);
-    const dBtn = document.createElement('button');
-    dBtn.type = 'button'; dBtn.className = 'red-btn'; dBtn.textContent = '🗑️ Delete'; dBtn.onclick = () => deleteQuizQuestion(idx);
-    actions.appendChild(eBtn); actions.appendChild(dBtn);
-    div.appendChild(actions);
-    box.appendChild(div);
-  });
-}
-
-function loadQuiz(){
-  const container = document.getElementById('quizQuestions');
-  if(!container) return;
-  container.innerHTML = '';
-  appData.quiz.forEach((item, i) => {
-    const div = document.createElement('div');
-    div.className = 'lesson';
-    let html = `<p><b>${i + 1}. ${item.q}</b></p>`;
-    item.a.forEach((opt, oi) => {
-      html += `<label style="display:block;margin:6px 0"><input type="radio" name="q${i}" value="${oi}" style="width:auto;margin-right:8px">${opt}</label>`;
-    });
-    div.innerHTML = html;
-    container.appendChild(div);
-  });
-}
-
-function checkQuiz(){
-  let score = 0;
-  appData.quiz.forEach((item, i) => {
-    const picked = document.querySelector(`input[name="q${i}"]:checked`);
-    if(picked && Number(picked.value) === item.c) score++;
-  });
-  document.getElementById('quizResult').textContent = `🎉 Your Score: ${score} / ${appData.quiz.length}`;
-}
-
-async function saveLesson(){
-  const section = document.getElementById('lessonSection').value;
-  const title = document.getElementById('lessonTitle').value.trim();
-  const body = document.getElementById('lessonBody').value.trim();
-  const editIndex = Number(document.getElementById('editLessonIndex').value);
-  if(!title) return alert("Enter heading/title.");
-  if(editIndex >= 0 && editIndex < appData.lessons.length) appData.lessons[editIndex] = { section, title, body };
-  else appData.lessons.push({ section, title, body });
-  await pushToCloud();
-  cancelLessonEdit();
-}
-
-function cancelLessonEdit(){
-  document.getElementById('lessonTitle').value = '';
-  document.getElementById('lessonBody').value = '';
-  document.getElementById('editLessonIndex').value = '-1';
-  document.getElementById('saveLessonBtn').textContent = '➕ ADD CONTENT';
-  document.getElementById('cancelLessonEditBtn').classList.add('hidden');
-}
-
-function editLesson(idx){
-  const l = appData.lessons[idx];
-  if(!l) return;
-  document.getElementById('lessonSection').value = l.section;
-  document.getElementById('lessonTitle').value = l.title;
-  document.getElementById('lessonBody').value = l.body || '';
-  document.getElementById('editLessonIndex').value = idx;
-  document.getElementById('saveLessonBtn').textContent = '💾 UPDATE CONTENT';
-  document.getElementById('cancelLessonEditBtn').classList.remove('hidden');
-}
-
-async function deleteLesson(idx){
-  if(!confirm("Delete this lesson?")) return;
-  appData.lessons.splice(idx, 1);
-  await pushToCloud();
-}
-
-function renderAdminLessonList(){
-  const box = document.getElementById('adminLessonList');
-  if(!box) return;
-  box.innerHTML = '';
-  appData.lessons.forEach((l, idx) => {
-    const div = document.createElement('div');
-    div.className = 'material-item';
-    div.innerHTML = `<b>[${l.section.toUpperCase()}] ${l.title}</b><br><span class="small">${l.body || ''}</span>`;
-    const actions = document.createElement('div');
-    actions.className = 'material-actions';
-    const eBtn = document.createElement('button');
-    eBtn.type = 'button'; eBtn.className = 'orange-btn'; eBtn.textContent = '✏️ Edit'; eBtn.onclick = () => editLesson(idx);
-    const dBtn = document.createElement('button');
-    dBtn.type = 'button'; dBtn.className = 'red-btn'; dBtn.textContent = '🗑️ Delete'; dBtn.onclick = () => deleteLesson(idx);
-    actions.appendChild(eBtn); actions.appendChild(dBtn);
-    div.appendChild(actions);
-    box.appendChild(div);
-  });
-}
-
-function renderCustomLessons(){
-  const targets = {
-    spoken: document.getElementById('customSpokenList'),
-    vocab: document.getElementById('customVocabList'),
-    grammar: document.getElementById('customGrammarList')
-  };
-  Object.values(targets).forEach(el => { if(el) el.innerHTML = ''; });
-  appData.lessons.forEach(l => {
-    const el = targets[l.section];
-    if(!el) return;
-    const div = document.createElement('div');
-    div.className = 'lesson';
-    div.innerHTML = `<b>${l.title}</b>${l.body ? ' — ' + l.body : ''}`;
-    el.appendChild(div);
-  });
-}
-
-async function saveWhatsappNumber(){
-  const num = document.getElementById('adminWhatsappInput').value.trim().replace(/\D/g, '');
-  if(!num) return alert("Enter valid WhatsApp number with 91.");
-  appData.whatsapp = num;
-  const ok = await pushToCloud();
-  document.getElementById('whatsappSaveMsg').textContent = ok ? "✅ WhatsApp number saved!" : "❌ Save failed.";
-}
-
-function sendDoubt(){
-  const name = document.getElementById('doubtName').value.trim() || localStorage.getItem('dasStudentName') || 'Student';
-  const cls = localStorage.getItem('dasStudentClass') || '';
-  const text = document.getElementById('doubtText').value.trim();
-  if(!text) return alert("Please write your question first.");
-  const msg = encodeURIComponent(`Hello DAS TUTORIAL,\nName: ${name} (Class ${cls})\nDoubt: ${text}`);
-  window.open(`https://wa.me/${appData.whatsapp}?text=${msg}`, '_blank');
-}
-
-function hideSections(){ document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); }
-
-function showSection(id){
-  document.getElementById('dashboard').classList.add('hidden');
-  hideSections();
-  const target = document.getElementById(id);
-  if(target) target.classList.add('active');
-  window.scrollTo({top: 0, behavior: 'smooth'});
-}
-
-function backToDashboard(){
-  hideSections();
-  document.getElementById('dashboard').classList.remove('hidden');
-}
-
-window.addEventListener('DOMContentLoaded', async () => {
-  const savedName = localStorage.getItem('dasStudentName');
-  const savedClass = localStorage.getItem('dasStudentClass');
-  if(savedName && savedClass) await openDashboard(savedName, savedClass);
-  else await syncFromCloud();
-});
-</script>
-</body>
-</html>
+    const editBtn

@@ -399,7 +399,7 @@ const ADMIN_PASS = "s@123";
 // আপনার JSONBin.io এর আসল Bin ID এবং Master Key এখানে বসান:
 const CLOUD_BIN_ID = "6b11a4409ae09061bb9553bd";
 const CLOUD_MASTER_KEY = "$2a$10$LQwU.5Je8YQ.3iRDoDAkSunSfebvhgBaD/sGd9vXL2mS8EV6bHWxC";
-const PDF_UPLOAD_WORKER_URL = "https://script.google.com/macros/s/AKfycbyCDlV7LUMkcWcWw81TNqf0Pq8gIZkTqqyTQ6Sy7lX7m8gC9WE9gReya0cIJv6eMSLXvw/exec";
+const PDF_UPLOAD_WORKER_URL = "https://script.google.com/macros/s/AKfycbzdFglKnoMg-HlJ_1LgQD1Kt843NygsOSVawb9Q7qZ7MqoMuuReY1NltUozP85FYAsucA/exec";
 
 let isAdmin = false;
 const DEFAULT_QUIZ = [
@@ -490,7 +490,7 @@ async function uploadPdfViaWorker(file) {
   const payload = {
     action: "upload",
     requestId: "PDF_" + Date.now(),
-    token: token,
+    // token: token,
     fileName: file.name,
     base64Content: base64Content
   };

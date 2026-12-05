@@ -42,9 +42,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .small{font-size:13px;color:#666}
 .badge{display:inline-block;background:#e9e4ff;color:#5546d7;padding:4px 10px;border-radius:20px;font-size:12px;margin:3px}
 .admin-link{background:transparent;color:#5546d7;border:1px solid #5546d7}
-.status-bar{background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:15px;font-size:13px;font-weight:bold;border:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center}
+.status-bar{background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:15px;font-size:13px;font-weight:bold;border:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .admin-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .admin-tab-btn{background:#e9e4ff;color:#4935c8}.admin-tab-btn.active{background:#5546d7;color:#fff}
+hr{border:0;border-top:1px solid #eee;margin:16px 0}
 footer{text-align:center;padding:22px;color:#777}
 </style>
 </head>
@@ -107,7 +108,7 @@ footer{text-align:center;padding:22px;color:#777}
     <div id="tabMat" class="tab-panel">
       <div class="card">
         <h2>➕ Add PDF Notes / E-Book / Paper / Worksheet</h2>
-        <p class="small">Google Drive-এ PDF আপলোড করে "Anyone with the link" শেয়ার লিংক এখানে পেস্ট করুন।</p>
+        <p class="small">Google Drive-এ PDF আপলোড করে "Anyone with the link" শেয়ার লিংক এখানে পেস্ট করুন।</p>
         <input id="matTitle" placeholder="Title (e.g. Tense Complete Notes)">
         <select id="matClass">
           <option value="ALL">All Classes (V–X)</option>
@@ -262,7 +263,6 @@ footer{text-align:center;padding:22px;color:#777}
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "s@123";
 
-// এখানে শুধু আপনার Google Sheet Apps Script Web App URL-টি বসান:
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxA5Z_AVNQt16B_ne4xWLDeHyLSQ3A4V0a8zPBu9Y3cd2JEZre8F5bRt6j60z1DSaykLA/exec";
 
 const DEFAULT_QUIZ = [
@@ -275,10 +275,63 @@ let isAdmin = false;
 let student = { name: "", cls: "" };
 let db = { materials: [], quiz: [...DEFAULT_QUIZ], lessons: [], whatsapp: "91XXXXXXXXXX" };
 
+function escapeHtml(str){
+  return String(str || "")
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """)
+    .replace(/'/g, "'");
+}
+
+function sanitizeUrl(url){
+  const trimmed = String(url || "").trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : "#";
+}
+
 function setStatus(txt, err = false){
   const el = document.getElementById('statusText');
   el.textContent = txt;
   el.style.color = err ? '#dc2626' : '#059669';
+}
+
+function applySheetData(data){
+  if(!data || typeof data !== "object") return;
+  db.materials = Array.isArray(data.materials) ? data.materials : [];
+  db.quiz = (Array.isArray(data.quiz) && data.quiz.length) ? data.quiz : [...DEFAULT_QUIZ];
+  db.lessons = Array.isArray(data.lessons) ? data.lessons : [];
+  if(data.whatsapp) db.whatsapp = String(data.whatsapp);
+}
+
+function fetchViaJsonp(url, timeoutMs = 8000){
+  return new Promise((resolve, reject) => {
+    const cbName = "dasSheetCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    const sep = url.includes("?") ? "&" : "?";
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("JSONP timeout"));
+    }, timeoutMs);
+
+    function cleanup(){
+      clearTimeout(timer);
+      if(script.parentNode) script.parentNode.removeChild(script);
+      try{ delete window[cbName]; }catch(e){ window[cbName] = undefined; }
+    }
+
+    window[cbName] = function(payload){
+      cleanup();
+      resolve(payload);
+    };
+
+    script.onerror = function(){
+      cleanup();
+      reject(new Error("JSONP script failed"));
+    };
+
+    script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+    document.body.appendChild(script);
+  });
 }
 
 async function loadFromSheet(){
@@ -289,17 +342,22 @@ async function loadFromSheet(){
   }
   setStatus("⏳ Syncing...");
   try{
-    const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`);
+    const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`, { redirect: "follow" });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    db.materials = Array.isArray(data.materials) ? data.materials : [];
-    db.quiz = (Array.isArray(data.quiz) && data.quiz.length) ? data.quiz : [...DEFAULT_QUIZ];
-    db.lessons = Array.isArray(data.lessons) ? data.lessons : [];
-    if(data.whatsapp) db.whatsapp = data.whatsapp;
+    applySheetData(data);
     setStatus(`🟢 Live (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
     renderAll();
-  }catch(e){
-    setStatus("🔴 Offline Mode (Check Apps Script Access = Anyone)", true);
-    renderAll();
+  }catch(fetchErr){
+    try{
+      const jsonpData = await fetchViaJsonp(SHEET_API_URL);
+      applySheetData(jsonpData);
+      setStatus(`🟢 Live (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
+      renderAll();
+    }catch(jsonpErr){
+      setStatus("🔴 Offline Mode (Check Apps Script Access = Anyone)", true);
+      renderAll();
+    }
   }
 }
 
@@ -310,10 +368,11 @@ async function saveToSheet(){
     const res = await fetch(SHEET_API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "saveAll", data: db })
+      body: JSON.stringify({ action: "saveAll", data: db }),
+      redirect: "follow"
     });
     const out = await res.json();
-    if(!out.success) throw new Error(out.error || "Save failed");
+    if(!out || !out.success) throw new Error((out && out.error) || "Save failed");
     setStatus(`🟢 Saved Live (${db.materials.length} PDFs)`);
     renderAll();
   }catch(e){
@@ -432,10 +491,13 @@ function renderAll(){
   Object.values(map).forEach(el => el.innerHTML = "");
   db.materials.filter(m => !student.cls || m.cls === "ALL" || m.cls === student.cls).forEach(m => {
     if(map[m.category]){
+      const safeTitle = escapeHtml(m.title);
+      const safeCls = m.cls === 'ALL' ? 'All Classes' : 'Class ' + escapeHtml(m.cls);
+      const safeHref = escapeHtml(sanitizeUrl(m.url));
       map[m.category].innerHTML += `<div class="material-item">
-        <h3>${m.title}</h3>
-        <p><span class="badge">${m.cls === 'ALL' ? 'All Classes' : 'Class ' + m.cls}</span></p>
-        <a href="${m.url}" target="_blank" style="display:inline-block;padding:8px 14px;background:#5546d7;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">📖 Open / Download PDF</a>
+        <h3>${safeTitle}</h3>
+        <p><span class="badge">${safeCls}</span></p>
+        <a href="${safeHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;background:#5546d7;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">📖 Open / Download PDF</a>
       </div>`;
     }
   });
@@ -450,7 +512,9 @@ function renderAll(){
   Object.values(lMap).forEach(el => el.innerHTML = "");
   db.lessons.forEach(l => {
     if(lMap[l.section]){
-      lMap[l.section].innerHTML += `<div class="lesson"><b>${l.title}</b>${l.body ? `<div class="small" style="margin-top:5px">${l.body}</div>` : ''}</div>`;
+      const safeTitle = escapeHtml(l.title);
+      const safeBody = l.body ? `<div class="small" style="margin-top:5px">${escapeHtml(l.body)}</div>` : '';
+      lMap[l.section].innerHTML += `<div class="lesson"><b>${safeTitle}</b>${safeBody}</div>`;
     }
   });
 
@@ -458,23 +522,25 @@ function renderAll(){
   const qBox = document.getElementById('quizBox');
   qBox.innerHTML = "";
   db.quiz.forEach((item, idx) => {
-    let opts = item.a.map((o, oi) => `<label style="display:block;margin:6px 0"><input type="radio" name="qz_${idx}" value="${oi}" style="width:auto"> ${o}</label>`).join("");
-    qBox.innerHTML += `<div class="lesson"><b>${idx+1}. ${item.q}</b>${opts}</div>`;
+    const opts = (item.a || []).map((o, oi) =>
+      `<label style="display:block;margin:6px 0"><input type="radio" name="qz_${idx}" value="${oi}" style="width:auto"> ${escapeHtml(o)}</label>`
+    ).join("");
+    qBox.innerHTML += `<div class="lesson"><b>${idx+1}. ${escapeHtml(item.q)}</b>${opts}</div>`;
   });
 
   // Admin Lists
   if(isAdmin){
     document.getElementById('waInput').value = db.whatsapp || "";
     document.getElementById('adminMatList').innerHTML = db.materials.map((m, i) =>
-      `<div class="material-item"><b>${m.title}</b> (${m.cls} • ${m.category}) <button class="red-btn" onclick="delMaterial(${i})">🗑️ Delete</button></div>`
+      `<div class="material-item"><b>${escapeHtml(m.title)}</b> (${escapeHtml(m.cls)} • ${escapeHtml(m.category)}) <button type="button" class="red-btn" onclick="delMaterial(${i})">🗑️ Delete</button></div>`
     ).join("") || '<p class="small">Empty</p>';
 
     document.getElementById('adminQuizList').innerHTML = db.quiz.map((q, i) =>
-      `<div class="lesson"><b>Q${i+1}:</b> ${q.q} <button class="red-btn" onclick="delQuiz(${i})">🗑️ Delete</button></div>`
+      `<div class="lesson"><b>Q${i+1}:</b> ${escapeHtml(q.q)} <button type="button" class="red-btn" onclick="delQuiz(${i})">🗑️ Delete</button></div>`
     ).join("");
 
     document.getElementById('adminLessonList').innerHTML = db.lessons.map((l, i) =>
-      `<div class="lesson"><span class="badge">${l.section}</span> <b>${l.title}</b> <button class="red-btn" onclick="delLesson(${i})">🗑️ Delete</button></div>`
+      `<div class="lesson"><span class="badge">${escapeHtml(l.section)}</span> <b>${escapeHtml(l.title)}</b> <button type="button" class="red-btn" onclick="delLesson(${i})">🗑️ Delete</button></div>`
     ).join("") || '<p class="small">Empty</p>';
   }
 }
@@ -494,7 +560,7 @@ function sendDoubt(){
   const wa = (db.whatsapp || "").replace(/\D/g, '');
   if(!t) return alert("Write your question");
   if(!wa || wa.includes("X")) return alert("WhatsApp number not set by Admin");
-  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`DAS TUTORIAL Doubt\nName: ${n}\nClass: ${student.cls}\nQuestion: ${t}`)}`, '_blank');
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`DAS TUTORIAL Doubt\nName: ${n}\nClass: ${student.cls}\nQuestion: ${t}`)}`, '_blank', 'noopener');
 }
 
 loadFromSheet();

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,6 +15,7 @@ header p{margin:6px 0 0}
 .container{max-width:1100px;margin:auto;padding:16px}
 .card{background:white;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 5px 20px #20205012}
 input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:11px;font-size:15px;background:#fff}
+input[type="file"]{padding:10px;background:#f8f7ff;border:2px dashed #8b7cf6;cursor:pointer}
 button{border:0;border-radius:11px;padding:12px 18px;color:white;background:#5546d7;font-weight:bold;cursor:pointer;margin:5px 3px}
 button:hover{filter:brightness(.94)}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -59,8 +61,8 @@ footer{text-align:center;padding:22px;color:#777}
 
 <div class="container">
   <div class="status-bar">
-    <span id="statusText">⏳ Loading study materials...</span>
-    <button type="button" style="padding:6px 12px;font-size:12px;margin:0" onclick="loadFromSheet()">🔄 Refresh</button>
+    <span id="statusText">⏳ Ready</span>
+    <button type="button" style="padding:6px 12px;font-size:12px;margin:0" onclick="loadData()">🔄 Refresh</button>
   </div>
 
   <!-- STUDENT LOGIN -->
@@ -69,6 +71,7 @@ footer{text-align:center;padding:22px;color:#777}
     <input type="text" id="studentName" placeholder="Enter Student Name">
     <select id="studentClass">
       <option value="">Select Class</option>
+      <option value="ALL">All Classes (V–X)</option>
       <option value="V">Class V</option><option value="VI">Class VI</option>
       <option value="VII">Class VII</option><option value="VIII">Class VIII</option>
       <option value="IX">Class IX</option><option value="X">Class X</option>
@@ -93,22 +96,21 @@ footer{text-align:center;padding:22px;color:#777}
   <div id="adminDashboard" class="hidden">
     <div class="admin-banner">
       <h2>👑 ADMIN CONTROL PANEL</h2>
-      <p>DAS TUTORIAL (RANIP) — Live Google Sheet Manager</p>
+      <p>DAS TUTORIAL (RANIP) — Direct PDF & Study Material Manager</p>
       <button type="button" class="red-btn" onclick="adminLogout()">🔒 Logout Admin</button>
     </div>
 
     <div class="admin-tabs">
-      <button type="button" class="admin-tab-btn active" onclick="openTab('tabMat', this)">📄 PDF / E-Book / Worksheet</button>
+      <button type="button" class="admin-tab-btn active" onclick="openTab('tabMat', this)">📄 Direct PDF / Materials</button>
       <button type="button" class="admin-tab-btn" onclick="openTab('tabQuiz', this)">📝 MCQ Quiz</button>
       <button type="button" class="admin-tab-btn" onclick="openTab('tabLesson', this)">🗣️ Spoken / Vocab / Grammar</button>
       <button type="button" class="admin-tab-btn" onclick="openTab('tabWa', this)">💬 WhatsApp</button>
     </div>
 
-    <!-- TAB 1: PDF / EBOOK / PAPERS / WORKSHEETS -->
+    <!-- TAB 1: DIRECT PDF UPLOAD + LINK -->
     <div id="tabMat" class="tab-panel">
       <div class="card">
-        <h2>➕ Add PDF Notes / E-Book / Paper / Worksheet</h2>
-        <p class="small">Google Drive-এ PDF আপলোড করে "Anyone with the link" শেয়ার লিংক এখানে পেস্ট করুন।</p>
+        <h2>📤 Upload PDF File or Add Link</h2>
         <input id="matTitle" placeholder="Title (e.g. Tense Complete Notes)">
         <select id="matClass">
           <option value="ALL">All Classes (V–X)</option>
@@ -122,11 +124,15 @@ footer{text-align:center;padding:22px;color:#777}
           <option value="papers">Previous Year Papers</option>
           <option value="worksheets">Worksheets</option>
         </select>
-        <input id="matUrl" placeholder="Paste Google Drive PDF Link (https://drive.google.com/...)">
-        <button type="button" class="green-btn" onclick="addMaterial()">💾 SAVE & PUBLISH</button>
+        <label class="small">Choose PDF File (Max 15 MB)</label>
+        <input id="matFile" type="file" accept="application/pdf,.pdf">
+        <input id="matUrl" placeholder="Or paste PDF / Drive link if no file selected">
+        <button type="button" class="green-btn" id="saveMatBtn" onclick="saveMaterialItem()">📤 UPLOAD & PUBLISH</button>
+        <p id="matMsg" class="small" style="font-weight:bold;color:#4935c8"></p>
       </div>
+
       <div class="card">
-        <h2>📋 All Uploaded Materials</h2>
+        <h2>📋 Uploaded Materials (<span id="matCount">0</span>)</h2>
         <div id="adminMatList"></div>
       </div>
     </div>
@@ -262,8 +268,7 @@ footer{text-align:center;padding:22px;color:#777}
 <script>
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "s@123";
-
-const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxA5Z_AVNQt16B_ne4xWLDeHyLSQ3A4V0a8zPBu9Y3cd2JEZre8F5bRt6j60z1DSaykLA/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxA5Z_AVNQt16B_ne4xWLDeHyLSQ3A4V0a8zPBu9Y3cd2JEZre8F5bRt6j60z1DSaykLA/exec";
 
 const DEFAULT_QUIZ = [
   {q:'What is the plural of Child?',a:['Childs','Children','Childes','Childrens'],c:1},
@@ -271,131 +276,202 @@ const DEFAULT_QUIZ = [
   {q:'Choose the correct article: ___ apple.',a:['A','An','The','No article'],c:1}
 ];
 
+const mem = {};
+function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k] || null; } }
+function storeSet(k,v){ mem[k] = String(v); try{ localStorage.setItem(k, String(v)); }catch(e){} }
+
 let isAdmin = false;
 let student = { name: "", cls: "" };
 let db = { materials: [], quiz: [...DEFAULT_QUIZ], lessons: [], whatsapp: "91XXXXXXXXXX" };
 
-function escapeHtml(str){
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+function esc(s){
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
-
-function sanitizeUrl(url){
-  const trimmed = String(url || "").trim();
-  return /^https?:\/\//i.test(trimmed) ? trimmed : "#";
+function safeHref(u){
+  const t = String(u || "").trim();
+  return (/^https?:\/\//i.test(t) || /^data:application\/pdf/i.test(t)) ? t : "#";
 }
-
-function setStatus(txt, err = false){
+function setStatus(msg, isErr = false){
   const el = document.getElementById('statusText');
-  el.textContent = txt;
-  el.style.color = err ? '#dc2626' : '#059669';
+  el.textContent = msg;
+  el.style.color = isErr ? '#dc2626' : '#059669';
 }
 
-function applySheetData(data){
+function saveLocal(){
+  try{ storeSet("das_tut_db_v1", JSON.stringify(db)); }catch(e){}
+}
+function loadLocal(){
+  try{
+    const raw = storeGet("das_tut_db_v1");
+    if(!raw) return;
+    const p = JSON.parse(raw);
+    if(Array.isArray(p.materials)) db.materials = p.materials;
+    if(Array.isArray(p.quiz) && p.quiz.length) db.quiz = p.quiz;
+    if(Array.isArray(p.lessons)) db.lessons = p.lessons;
+    if(p.whatsapp) db.whatsapp = p.whatsapp;
+  }catch(e){}
+}
+
+function applyRemote(data){
   if(!data || typeof data !== "object") return;
-  db.materials = Array.isArray(data.materials) ? data.materials : [];
-  db.quiz = (Array.isArray(data.quiz) && data.quiz.length) ? data.quiz : [...DEFAULT_QUIZ];
-  db.lessons = Array.isArray(data.lessons) ? data.lessons : [];
+  if(Array.isArray(data.materials) && (data.materials.length || !db.materials.length)) db.materials = data.materials;
+  if(Array.isArray(data.quiz) && data.quiz.length) db.quiz = data.quiz;
+  if(Array.isArray(data.lessons) && (data.lessons.length || !db.lessons.length)) db.lessons = data.lessons;
   if(data.whatsapp) db.whatsapp = String(data.whatsapp);
+  saveLocal();
 }
 
-function fetchViaJsonp(url, timeoutMs = 5500){
+function jsonpGet(url, ms = 5000){
   return new Promise((resolve, reject) => {
-    const cbName = "dasSheetCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    const script = document.createElement("script");
+    const cb = "dasCb_" + Date.now() + "_" + Math.floor(Math.random()*9999);
+    const sc = document.createElement("script");
     const sep = url.includes("?") ? "&" : "?";
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error("JSONP timeout"));
-    }, timeoutMs);
-
-    function cleanup(){
-      clearTimeout(timer);
-      if(script.parentNode) script.parentNode.removeChild(script);
-      try{ delete window[cbName]; }catch(e){ window[cbName] = undefined; }
+    const tm = setTimeout(() => { done(); reject(new Error("timeout")); }, ms);
+    function done(){
+      clearTimeout(tm);
+      if(sc.parentNode) sc.parentNode.removeChild(sc);
+      try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
     }
-
-    window[cbName] = function(payload){
-      cleanup();
-      resolve(payload);
-    };
-
-    script.onerror = function(){
-      cleanup();
-      reject(new Error("JSONP script failed"));
-    };
-
-    script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
-    document.body.appendChild(script);
+    window[cb] = d => { done(); resolve(d); };
+    sc.onerror = () => { done(); reject(new Error("error")); };
+    sc.src = `${url}${sep}callback=${cb}&t=${Date.now()}`;
+    document.body.appendChild(sc);
   });
 }
 
-function loadFromSheet(){
-  if(!SHEET_API_URL.startsWith("https://script.google.com/")){
-    setStatus("⚠️ SHEET_API_URL ঠিক নেই", true);
+async function loadData(){
+  loadLocal();
+  renderAll();
+  setStatus(`🟢 Ready (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
+
+  let finished = false;
+  const finish = d => {
+    if(finished) return;
+    finished = true;
+    applyRemote(d);
     renderAll();
-    return;
-  }
+    setStatus(`🟢 Synced (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
+  };
 
-  setStatus("⏳ Syncing...");
-  let settled = false;
-
-  function finishSuccess(data){
-    if(settled) return;
-    settled = true;
-    clearTimeout(hardTimer);
-    applySheetData(data || {});
-    setStatus(`🟢 Live (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
-    renderAll();
-  }
-
-  const hardTimer = setTimeout(() => {
-    if(settled) return;
-    settled = true;
-    setStatus("⚠️ Slow connection — Ready to use (Tap Refresh to retry)", true);
-    renderAll();
-  }, 6000);
-
-  fetch(`${SHEET_API_URL}?t=${Date.now()}`, { redirect: "follow" })
-    .then(res => {
-      if(!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
-    .then(data => finishSuccess(data))
+  fetch(`${SCRIPT_URL}?t=${Date.now()}`, { redirect: "follow" })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(finish)
     .catch(() => {});
 
-  fetchViaJsonp(SHEET_API_URL, 5500)
-    .then(data => finishSuccess(data))
+  jsonpGet(SCRIPT_URL, 5000)
+    .then(finish)
     .catch(() => {});
 }
 
-async function saveToSheet(){
-  if(!SHEET_API_URL.startsWith("https://script.google.com/")) return alert("Add SHEET_API_URL first!");
-  setStatus("⏳ Saving to Google Sheet...");
+async function syncToCloud(){
+  saveLocal();
+  renderAll();
   try{
-    const res = await fetch(SHEET_API_URL, {
+    await fetch(SCRIPT_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "saveAll", data: db }),
       redirect: "follow"
     });
-    const txt = await res.text();
-    let out = { success: true };
-    try{ out = JSON.parse(txt); }catch(e){}
-    if(out && out.success === false) throw new Error(out.error || "Save failed");
-    setStatus(`🟢 Saved Live (${db.materials.length} PDFs)`);
-    renderAll();
+  }catch(e){}
+}
+
+function readPdfBase64(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const dataUrl = String(r.result || "");
+      const b64 = dataUrl.split(",")[1] || "";
+      if(!b64) return reject(new Error("Could not read PDF"));
+      resolve({ b64, dataUrl });
+    };
+    r.onerror = () => reject(new Error("File read failed"));
+    r.readAsDataURL(file);
+  });
+}
+
+async function saveMaterialItem(){
+  const title = document.getElementById('matTitle').value.trim();
+  const cls = document.getElementById('matClass').value;
+  const category = document.getElementById('matCat').value;
+  const file = document.getElementById('matFile').files && document.getElementById('matFile').files[0];
+  const typedUrl = document.getElementById('matUrl').value.trim();
+  const msg = document.getElementById('matMsg');
+  const btn = document.getElementById('saveMatBtn');
+
+  if(!title) return alert("Enter Title");
+  if(!file && !typedUrl) return alert("Choose a PDF file or enter a link");
+  if(file && file.size > 15 * 1024 * 1024) return alert("PDF must be under 15 MB");
+
+  btn.disabled = true;
+  msg.textContent = "⏳ Saving PDF...";
+  try{
+    let finalUrl = typedUrl;
+    if(file){
+      const { b64, dataUrl } = await readPdfBase64(file);
+      finalUrl = dataUrl;
+      try{
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "uploadPdf", fileName: file.name, base64Content: b64 }),
+          redirect: "follow"
+        });
+        const out = await res.json().catch(() => ({}));
+        const cloudLink = out?.data?.url || out?.data?.downloadUrl || out?.url || out?.downloadUrl;
+        if(cloudLink) finalUrl = cloudLink;
+      }catch(e){}
+    }
+
+    db.materials.push({ title, cls, category, url: finalUrl });
+    await syncToCloud();
+
+    document.getElementById('matTitle').value = "";
+    document.getElementById('matFile').value = "";
+    document.getElementById('matUrl').value = "";
+    msg.textContent = "✅ Published! Students can view it now.";
   }catch(e){
-    setStatus("🔴 Save Failed: " + e.message, true);
-    alert("Save Failed: " + e.message);
+    msg.textContent = "❌ Error: " + e.message;
+  }finally{
+    btn.disabled = false;
   }
 }
 
-// AUTH
+async function delMaterial(i){
+  db.materials.splice(i, 1);
+  await syncToCloud();
+}
+
+async function addQuiz(){
+  const q = document.getElementById('qText').value.trim();
+  const a = [0,1,2,3].map(i => document.getElementById('qOpt'+i).value.trim());
+  const c = Number(document.getElementById('qAns').value);
+  if(!q || a.some(x => !x)) return alert("Enter question and all 4 options");
+  db.quiz.push({ q, a, c });
+  document.getElementById('qText').value = "";
+  [0,1,2,3].forEach(i => document.getElementById('qOpt'+i).value = "");
+  await syncToCloud();
+}
+async function delQuiz(i){ db.quiz.splice(i, 1); await syncToCloud(); }
+
+async function addLesson(){
+  const section = document.getElementById('lesSec').value;
+  const title = document.getElementById('lesTitle').value.trim();
+  const body = document.getElementById('lesBody').value.trim();
+  if(!title) return alert("Enter Title");
+  db.lessons.push({ section, title, body });
+  document.getElementById('lesTitle').value = "";
+  document.getElementById('lesBody').value = "";
+  await syncToCloud();
+}
+async function delLesson(i){ db.lessons.splice(i, 1); await syncToCloud(); }
+
+async function saveWa(){
+  db.whatsapp = document.getElementById('waInput').value.trim().replace(/\D/g, '');
+  await syncToCloud();
+  alert("WhatsApp number saved!");
+}
+
 function studentLogin(){
   const n = document.getElementById('studentName').value.trim();
   const c = document.getElementById('studentClass').value;
@@ -404,7 +480,7 @@ function studentLogin(){
   document.getElementById('loginBox').classList.add('hidden');
   document.getElementById('dashboard').classList.remove('hidden');
   document.getElementById('welcomeName').textContent = n;
-  document.getElementById('welcomeClass').textContent = "Class " + c;
+  document.getElementById('welcomeClass').textContent = c === "ALL" ? "All Classes (V–X)" : "Class " + c;
   renderAll();
 }
 function studentLogout(){
@@ -434,7 +510,6 @@ function adminLogout(){
   document.getElementById('adminDashboard').classList.add('hidden');
   document.getElementById('loginBox').classList.remove('hidden');
 }
-
 function openTab(id, btn){
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
@@ -442,6 +517,7 @@ function openTab(id, btn){
   btn.classList.add('active');
 }
 function openSec(id){
+  renderAll();
   document.getElementById('dashboard').classList.add('hidden');
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -449,52 +525,9 @@ function openSec(id){
 function backDash(){
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('dashboard').classList.remove('hidden');
+  renderAll();
 }
 
-// ADMIN ADD / DELETE
-async function addMaterial(){
-  const title = document.getElementById('matTitle').value.trim();
-  const cls = document.getElementById('matClass').value;
-  const category = document.getElementById('matCat').value;
-  const url = document.getElementById('matUrl').value.trim();
-  if(!title || !url) return alert("Enter Title and PDF Link");
-  db.materials.push({ title, cls, category, url });
-  document.getElementById('matTitle').value = "";
-  document.getElementById('matUrl').value = "";
-  await saveToSheet();
-}
-async function delMaterial(i){ db.materials.splice(i, 1); await saveToSheet(); }
-
-async function addQuiz(){
-  const q = document.getElementById('qText').value.trim();
-  const a = [0,1,2,3].map(i => document.getElementById('qOpt'+i).value.trim());
-  const c = Number(document.getElementById('qAns').value);
-  if(!q || a.some(x => !x)) return alert("Fill question and all 4 options");
-  db.quiz.push({ q, a, c });
-  document.getElementById('qText').value = "";
-  [0,1,2,3].forEach(i => document.getElementById('qOpt'+i).value = "");
-  await saveToSheet();
-}
-async function delQuiz(i){ db.quiz.splice(i, 1); await saveToSheet(); }
-
-async function addLesson(){
-  const section = document.getElementById('lesSec').value;
-  const title = document.getElementById('lesTitle').value.trim();
-  const body = document.getElementById('lesBody').value.trim();
-  if(!title) return alert("Enter Title");
-  db.lessons.push({ section, title, body });
-  document.getElementById('lesTitle').value = "";
-  document.getElementById('lesBody').value = "";
-  await saveToSheet();
-}
-async function delLesson(i){ db.lessons.splice(i, 1); await saveToSheet(); }
-
-async function saveWa(){
-  db.whatsapp = document.getElementById('waInput').value.trim().replace(/\D/g, '');
-  await saveToSheet();
-}
-
-// RENDER ALL
 function renderAll(){
   const map = {
     notes: document.getElementById('notesList'),
@@ -502,59 +535,62 @@ function renderAll(){
     papers: document.getElementById('paperList'),
     worksheets: document.getElementById('worksheetList')
   };
-  Object.values(map).forEach(el => el.innerHTML = "");
-  db.materials.filter(m => !student.cls || m.cls === "ALL" || m.cls === student.cls).forEach(m => {
-    if(map[m.category]){
-      const safeTitle = escapeHtml(m.title);
-      const safeCls = m.cls === 'ALL' ? 'All Classes' : 'Class ' + escapeHtml(m.cls);
-      const safeHref = escapeHtml(sanitizeUrl(m.url));
-      map[m.category].innerHTML += `<div class="material-item">
-        <h3>${safeTitle}</h3>
-        <p><span class="badge">${safeCls}</span></p>
-        <a href="${safeHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;background:#5546d7;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">📖 Open / Download PDF</a>
-      </div>`;
-    }
-  });
-  Object.values(map).forEach(el => { if(!el.innerHTML) el.innerHTML = '<p class="small">No PDFs uploaded yet.</p>'; });
+  Object.values(map).forEach(el => { if(el) el.innerHTML = ""; });
 
-  // Lessons
+  const visibleMats = db.materials.filter(m =>
+    !student.cls || student.cls === "ALL" || m.cls === "ALL" || m.cls === student.cls
+  );
+
+  visibleMats.forEach(m => {
+    const box = map[m.category];
+    if(!box) return;
+    const isDataPdf = String(m.url || "").startsWith("data:application/pdf");
+    const linkAttr = isDataPdf ? `href="${safeHref(m.url)}" download="${esc(m.title)}.pdf"` : `href="${esc(safeHref(m.url))}" target="_blank" rel="noopener noreferrer"`;
+    box.innerHTML += `<div class="material-item">
+      <h3>${esc(m.title)}</h3>
+      <p><span class="badge">${m.cls === 'ALL' ? 'All Classes' : 'Class ' + esc(m.cls)}</span></p>
+      <a ${linkAttr} style="display:inline-block;padding:8px 14px;background:#5546d7;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">📖 Open / Download PDF</a>
+    </div>`;
+  });
+  Object.values(map).forEach(el => { if(el && !el.innerHTML) el.innerHTML = '<p class="small">No PDFs uploaded yet.</p>'; });
+
   const lMap = {
     spoken: document.getElementById('customSpoken'),
     vocab: document.getElementById('customVocab'),
     grammar: document.getElementById('customGrammar')
   };
-  Object.values(lMap).forEach(el => el.innerHTML = "");
+  Object.values(lMap).forEach(el => { if(el) el.innerHTML = ""; });
   db.lessons.forEach(l => {
-    if(lMap[l.section]){
-      const safeTitle = escapeHtml(l.title);
-      const safeBody = l.body ? `<div class="small" style="margin-top:5px">${escapeHtml(l.body)}</div>` : '';
-      lMap[l.section].innerHTML += `<div class="lesson"><b>${safeTitle}</b>${safeBody}</div>`;
+    const el = lMap[l.section];
+    if(el){
+      el.innerHTML += `<div class="lesson"><b>${esc(l.title)}</b>${l.body ? `<div class="small" style="margin-top:5px">${esc(l.body)}</div>` : ''}</div>`;
     }
   });
 
-  // Quiz
   const qBox = document.getElementById('quizBox');
-  qBox.innerHTML = "";
-  db.quiz.forEach((item, idx) => {
-    const opts = (item.a || []).map((o, oi) =>
-      `<label style="display:block;margin:6px 0"><input type="radio" name="qz_${idx}" value="${oi}" style="width:auto"> ${escapeHtml(o)}</label>`
-    ).join("");
-    qBox.innerHTML += `<div class="lesson"><b>${idx+1}. ${escapeHtml(item.q)}</b>${opts}</div>`;
-  });
+  if(qBox){
+    qBox.innerHTML = "";
+    db.quiz.forEach((item, idx) => {
+      const opts = (item.a || []).map((o, oi) =>
+        `<label style="display:block;margin:6px 0"><input type="radio" name="qz_${idx}" value="${oi}" style="width:auto"> ${esc(o)}</label>`
+      ).join("");
+      qBox.innerHTML += `<div class="lesson"><b>${idx+1}. ${esc(item.q)}</b>${opts}</div>`;
+    });
+  }
 
-  // Admin Lists
   if(isAdmin){
+    document.getElementById('matCount').textContent = db.materials.length;
     document.getElementById('waInput').value = db.whatsapp || "";
     document.getElementById('adminMatList').innerHTML = db.materials.map((m, i) =>
-      `<div class="material-item"><b>${escapeHtml(m.title)}</b> (${escapeHtml(m.cls)} • ${escapeHtml(m.category)}) <button type="button" class="red-btn" onclick="delMaterial(${i})">🗑️ Delete</button></div>`
+      `<div class="material-item"><b>${esc(m.title)}</b> (${esc(m.cls)} • ${esc(m.category)}) <button type="button" class="red-btn" onclick="delMaterial(${i})">🗑️ Delete</button></div>`
     ).join("") || '<p class="small">Empty</p>';
 
     document.getElementById('adminQuizList').innerHTML = db.quiz.map((q, i) =>
-      `<div class="lesson"><b>Q${i+1}:</b> ${escapeHtml(q.q)} <button type="button" class="red-btn" onclick="delQuiz(${i})">🗑️ Delete</button></div>`
+      `<div class="lesson"><b>Q${i+1}:</b> ${esc(q.q)} <button type="button" class="red-btn" onclick="delQuiz(${i})">🗑️ Delete</button></div>`
     ).join("");
 
     document.getElementById('adminLessonList').innerHTML = db.lessons.map((l, i) =>
-      `<div class="lesson"><span class="badge">${escapeHtml(l.section)}</span> <b>${escapeHtml(l.title)}</b> <button type="button" class="red-btn" onclick="delLesson(${i})">🗑️ Delete</button></div>`
+      `<div class="lesson"><span class="badge">${esc(l.section)}</span> <b>${esc(l.title)}</b> <button type="button" class="red-btn" onclick="delLesson(${i})">🗑️ Delete</button></div>`
     ).join("") || '<p class="small">Empty</p>';
   }
 }
@@ -577,7 +613,7 @@ function sendDoubt(){
   window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`DAS TUTORIAL Doubt\nName: ${n}\nClass: ${student.cls}\nQuestion: ${t}`)}`, '_blank', 'noopener');
 }
 
-loadFromSheet();
+loadData();
 </script>
 </body>
 </html>

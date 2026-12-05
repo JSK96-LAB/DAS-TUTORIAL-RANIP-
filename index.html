@@ -490,7 +490,7 @@ async function uploadPdfViaWorker(file) {
   const payload = {
     action: "upload",
     requestId: "PDF_" + Date.now(),
-    // token: token,
+    token: token,
     fileName: file.name,
     base64Content: base64Content
   };

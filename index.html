@@ -448,18 +448,13 @@ async function uploadPdfViaWorker(file) {
 
   console.log("📂 Received File:", file);
 
-  if (!isWorkerConfigured()) {
-    throw new Error("PDF_UPLOAD_WORKER_URL is not configured.");
-  }
-
   if (!file) {
-    console.error("❌ No file received!");
     throw new Error("No PDF file selected.");
   }
 
-  console.log("📄 File Name:", file.name);
-  console.log("📦 File Size:", file.size);
-  console.log("📑 File Type:", file.type);
+  if (!isWorkerConfigured()) {
+    throw new Error("PDF_UPLOAD_WORKER_URL is not configured.");
+  }
 
   if (file.size > 15 * 1024 * 1024) {
     throw new Error("PDF file size must be under 15 MB.");
@@ -469,29 +464,39 @@ async function uploadPdfViaWorker(file) {
     throw new Error("Please select a valid PDF file.");
   }
 
-  console.log("⏳ Converting PDF to Base64...");
+  // Get Admin Token
+  const token = getAdminToken();
+
+  if (!token) {
+    throw new Error("Admin login required. Please login again.");
+  }
+
+  console.log("📄 File Name:", file.name);
+  console.log("📦 File Size:", file.size);
+  console.log("🔐 Admin Token Available:", !!token);
+
+  // Convert PDF to Base64
+  console.log("⏳ Converting PDF...");
 
   const base64Content = await fileToBase64(file);
 
-  if (!base64Content) {
-    throw new Error("PDF Base64 conversion failed.");
-  }
-
-  console.log("✅ Base64 Generated:", true);
+  console.log("✅ Base64 Generated:", !!base64Content);
   console.log("📏 Base64 Length:", base64Content.length);
 
-  // Prepare payload
+  // Prepare Payload
   const payload = {
     action: "upload",
     requestId: "PDF_" + Date.now(),
+    token: token,
     fileName: file.name,
     base64Content: base64Content
   };
 
-  console.log("🚀 Upload Payload:", {
+  console.log("🚀 Uploading PDF:", {
     action: payload.action,
     requestId: payload.requestId,
     fileName: payload.fileName,
+    tokenAvailable: !!payload.token,
     base64Length: payload.base64Content.length
   });
 
@@ -510,39 +515,26 @@ async function uploadPdfViaWorker(file) {
     );
 
     console.log("🌐 Response Status:", res.status);
-    console.log("🌐 Response URL:", res.url);
 
     const data = await res.json();
 
-    console.log("📥 Worker Response:", data);
+    console.log("📥 Server Response:", data);
 
-    // Validate response
-    if (!res.ok) {
-      throw new Error("HTTP Error: " + res.status);
-    }
-
-    if (!data.success) {
+    if (!res.ok || !data.success) {
       throw new Error(
-        data.error || "PDF upload failed on server."
+        data.error || "PDF upload failed."
       );
     }
 
-    // Extract download URL
     const downloadUrl =
       data.data?.downloadUrl ||
       data.data?.url;
 
     if (!downloadUrl) {
-      console.error("❌ Download URL missing:", data);
-      throw new Error(
-        "Upload successful but download URL is missing."
-      );
+      throw new Error("Download URL missing.");
     }
 
-    console.log(
-      "✅ PDF Uploaded Successfully:",
-      downloadUrl
-    );
+    console.log("✅ PDF Uploaded:", downloadUrl);
 
     return downloadUrl;
 
@@ -553,7 +545,6 @@ async function uploadPdfViaWorker(file) {
     throw error;
   }
 }
-
 
 function loadLocalCache(){
   try{

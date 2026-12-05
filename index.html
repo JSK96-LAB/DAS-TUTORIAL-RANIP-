@@ -468,11 +468,11 @@ async function uploadPdfViaWorker(file) {
   }
 
   // Get Admin Token
-  const token = getAdminToken();
+  // const token = getAdminToken();
 
-  if (!token) {
-    throw new Error("Admin login required. Please login again.");
-  }
+  // if (!token) {
+  //   throw new Error("Admin login required. Please login again.");
+  // }
 
   console.log("📄 File Name:", file.name);
   console.log("📦 File Size:", file.size);

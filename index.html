@@ -277,11 +277,11 @@ let db = { materials: [], quiz: [...DEFAULT_QUIZ], lessons: [], whatsapp: "91XXX
 
 function escapeHtml(str){
   return String(str || "")
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """)
-    .replace(/'/g, "'");
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function sanitizeUrl(url){
@@ -303,7 +303,7 @@ function applySheetData(data){
   if(data.whatsapp) db.whatsapp = String(data.whatsapp);
 }
 
-function fetchViaJsonp(url, timeoutMs = 8000){
+function fetchViaJsonp(url, timeoutMs = 5500){
   return new Promise((resolve, reject) => {
     const cbName = "dasSheetCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
     const script = document.createElement("script");
@@ -334,31 +334,43 @@ function fetchViaJsonp(url, timeoutMs = 8000){
   });
 }
 
-async function loadFromSheet(){
+function loadFromSheet(){
   if(!SHEET_API_URL.startsWith("https://script.google.com/")){
-    setStatus("⚠️ কোডে SHEET_API_URL বসান", true);
+    setStatus("⚠️ SHEET_API_URL ঠিক নেই", true);
     renderAll();
     return;
   }
+
   setStatus("⏳ Syncing...");
-  try{
-    const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`, { redirect: "follow" });
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    applySheetData(data);
+  let settled = false;
+
+  function finishSuccess(data){
+    if(settled) return;
+    settled = true;
+    clearTimeout(hardTimer);
+    applySheetData(data || {});
     setStatus(`🟢 Live (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
     renderAll();
-  }catch(fetchErr){
-    try{
-      const jsonpData = await fetchViaJsonp(SHEET_API_URL);
-      applySheetData(jsonpData);
-      setStatus(`🟢 Live (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
-      renderAll();
-    }catch(jsonpErr){
-      setStatus("🔴 Offline Mode (Check Apps Script Access = Anyone)", true);
-      renderAll();
-    }
   }
+
+  const hardTimer = setTimeout(() => {
+    if(settled) return;
+    settled = true;
+    setStatus("⚠️ Slow connection — Ready to use (Tap Refresh to retry)", true);
+    renderAll();
+  }, 6000);
+
+  fetch(`${SHEET_API_URL}?t=${Date.now()}`, { redirect: "follow" })
+    .then(res => {
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(data => finishSuccess(data))
+    .catch(() => {});
+
+  fetchViaJsonp(SHEET_API_URL, 5500)
+    .then(data => finishSuccess(data))
+    .catch(() => {});
 }
 
 async function saveToSheet(){
@@ -371,8 +383,10 @@ async function saveToSheet(){
       body: JSON.stringify({ action: "saveAll", data: db }),
       redirect: "follow"
     });
-    const out = await res.json();
-    if(!out || !out.success) throw new Error((out && out.error) || "Save failed");
+    const txt = await res.text();
+    let out = { success: true };
+    try{ out = JSON.parse(txt); }catch(e){}
+    if(out && out.success === false) throw new Error(out.error || "Save failed");
     setStatus(`🟢 Saved Live (${db.materials.length} PDFs)`);
     renderAll();
   }catch(e){

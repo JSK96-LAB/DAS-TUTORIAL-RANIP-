@@ -443,6 +443,9 @@ function fileToBase64(file){
   });
 }
 
+function getAdminToken() {
+  return localStorage.getItem("adminToken");
+}
 
 async function uploadPdfViaWorker(file) {
 

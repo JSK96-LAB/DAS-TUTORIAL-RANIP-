@@ -483,7 +483,8 @@ async function uploadPdfViaWorker(file) {
     headers: {
       "Content-Type": "text/plain;charset=utf-8"
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    redirect: "follow"
   });
 
   console.log("🌐 Response Status:", res.status);

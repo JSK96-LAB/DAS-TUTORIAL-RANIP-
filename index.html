@@ -763,6 +763,7 @@ async function saveMaterial(){
     if(file){
       msgEl.textContent = "⏳ Uploading PDF file...";
       finalUrl = await uploadPdfViaWorker(file);
+     console.log(finalUrl);
     }
     const item = { title, cls, category, url: finalUrl };
     if(editIndex >= 0 && editIndex < appData.materials.length) appData.materials[editIndex] = item;

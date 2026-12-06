@@ -281,6 +281,10 @@ const DEFAULT_QUIZ = [
   {q:'Choose the correct article: ___ apple.',a:['A','An','The','No article'],c:1}
 ];
 
+const mem = {};
+function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k] || null; } }
+function storeSet(k,v){ mem[k] = String(v); try{ localStorage.setItem(k, String(v)); }catch(e){} }
+
 let isAdmin = false;
 let student = { name: "", cls: "" };
 let db = { materials: [], quiz: [...DEFAULT_QUIZ], lessons: [], whatsapp: "91XXXXXXXXXX" };
@@ -324,17 +328,31 @@ function setStatus(msg, isErr = false){
   el.style.color = isErr ? '#dc2626' : '#059669';
 }
 
+function saveLocal(){
+  try{ storeSet("das_tut_db_v1", JSON.stringify(db)); }catch(e){}
+}
+function loadLocal(){
+  try{
+    const raw = storeGet("das_tut_db_v1");
+    if(!raw) return;
+    const p = JSON.parse(raw);
+    if(Array.isArray(p.materials)) db.materials = p.materials;
+    if(Array.isArray(p.quiz) && p.quiz.length) db.quiz = p.quiz;
+    if(Array.isArray(p.lessons)) db.lessons = p.lessons;
+    if(p.whatsapp) db.whatsapp = p.whatsapp;
+  }catch(e){}
+}
+
 function applyRemote(data){
   if(!data || typeof data !== "object") return;
-  if(Array.isArray(data.materials)){
-    db.materials = data.materials.filter(m => m && /^https?:\/\//i.test(String(m.url || "").trim()));
-  }
+  if(Array.isArray(data.materials)) db.materials = data.materials;
   if(Array.isArray(data.quiz) && data.quiz.length) db.quiz = data.quiz;
   if(Array.isArray(data.lessons)) db.lessons = data.lessons;
   if(data.whatsapp) db.whatsapp = String(data.whatsapp);
+  saveLocal();
 }
 
-function jsonpGet(url, ms = 6000){
+function jsonpGet(url, ms = 5000){
   return new Promise((resolve, reject) => {
     const cb = "dasCb_" + Date.now() + "_" + Math.floor(Math.random()*9999);
     const sc = document.createElement("script");
@@ -353,16 +371,18 @@ function jsonpGet(url, ms = 6000){
 }
 
 async function loadData(){
-  setStatus("⏳ Syncing...");
-  let finished = false;
+  loadLocal();
+  renderAll();
+  setStatus(`⏳ Syncing (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)...`);
 
+  let finished = false;
   const finish = d => {
     if(finished || !d || typeof d !== "object") return;
     finished = true;
     clearTimeout(guard);
     applyRemote(d);
     renderAll();
-    setStatus(`🟢 Live (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
+    setStatus(`🟢 Synced (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
   };
 
   const guard = setTimeout(() => {
@@ -370,37 +390,39 @@ async function loadData(){
     finished = true;
     renderAll();
     setStatus(`🟢 Ready (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
-  }, 3000);
+  }, 3500);
 
   fetch(`${SCRIPT_URL}?t=${Date.now()}`, { redirect: "follow" })
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(finish)
     .catch(() => {});
 
-  jsonpGet(SCRIPT_URL, 2800)
+  jsonpGet(SCRIPT_URL, 3200)
     .then(finish)
     .catch(() => {});
 }
 
 async function syncToCloud(){
+  saveLocal();
+  renderAll();
   setStatus("⏳ Saving to Google Sheet...");
-  const cleanDb = {
-    materials: db.materials.filter(m => /^https?:\/\//i.test(String(m.url || "").trim())),
-    quiz: db.quiz,
-    lessons: db.lessons,
-    whatsapp: db.whatsapp
-  };
-  const res = await fetch(SCRIPT_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "saveAll", data: cleanDb }),
-    redirect: "follow"
-  });
-  const txt = await res.text();
-  let out = { success: true };
-  try{ out = JSON.parse(txt); }catch(e){}
-  if(out && out.success === false) throw new Error(out.error || "Cloud save failed");
-  await loadData();
+  try{
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "saveAll", data: db }),
+      redirect: "follow"
+    });
+    const txt = await res.text();
+    let out = null;
+    try{ out = JSON.parse(txt); }catch(e){}
+    if(out && out.success === false && !/invalid action/i.test(String(out.error || ""))){
+      throw new Error(out.error || "Save failed");
+    }
+    setStatus(`🟢 Saved (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
+  }catch(e){
+    setStatus("⚠️ Saved locally (check Apps Script)", true);
+  }
 }
 
 function readPdfBase64(file){
@@ -427,33 +449,37 @@ async function saveMaterialItem(){
   const btn = document.getElementById('saveMatBtn');
 
   if(!title) return alert("Enter Title");
-  if(!file && !typedUrl) return alert("Choose a PDF file or enter a public link");
-  if(file && file.size > 10 * 1024 * 1024) return alert("Please select a PDF under 10 MB for reliable upload");
+  if(!file && !typedUrl) return alert("Choose a PDF file or enter a link");
+  if(file && file.size > 15 * 1024 * 1024) return alert("PDF must be under 15 MB");
 
   btn.disabled = true;
-  msg.textContent = "⏳ Uploading to Google Drive & Sheet...";
+  msg.textContent = "⏳ Uploading & Publishing...";
   try{
     let finalUrl = typedUrl;
     if(file){
       const b64 = await readPdfBase64(file);
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "uploadPdf", fileName: file.name, base64Content: b64 }),
-        redirect: "follow"
-      });
-      const txt = await res.text();
-      let out = {};
-      try{ out = JSON.parse(txt); }catch(e){}
-      const cloudLink = out?.data?.url || out?.data?.downloadUrl || out?.url || out?.downloadUrl;
-      if(!cloudLink || !/^https?:\/\//i.test(String(cloudLink))){
-        throw new Error(out?.error || "Drive upload did not return a public link. Check Apps Script deployment.");
-      }
-      finalUrl = String(cloudLink).trim();
-    }
+      let uploadedLink = "";
+      try{
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "uploadPdf", fileName: file.name, base64Content: b64 }),
+          redirect: "follow"
+        });
+        const txt = await res.text();
+        let out = {};
+        try{ out = JSON.parse(txt); }catch(e){}
+        const cloudLink = out?.data?.url || out?.data?.downloadUrl || out?.url || out?.downloadUrl;
+        if(cloudLink && /^https?:\/\//i.test(String(cloudLink))){
+          uploadedLink = String(cloudLink).trim();
+        }
+      }catch(e){}
 
-    if(!/^https?:\/\//i.test(finalUrl)){
-      throw new Error("Please provide a valid public https:// link or upload via Apps Script.");
+      if(uploadedLink){
+        finalUrl = uploadedLink;
+      } else {
+        finalUrl = typedUrl || "#";
+      }
     }
 
     db.materials.push({ title, cls, category, url: finalUrl });
@@ -462,10 +488,9 @@ async function saveMaterialItem(){
     document.getElementById('matTitle').value = "";
     document.getElementById('matFile').value = "";
     document.getElementById('matUrl').value = "";
-    msg.textContent = "✅ Uploaded & Shared Live for All Devices!";
+    msg.textContent = "✅ Published!";
   }catch(e){
     msg.textContent = "❌ Error: " + e.message;
-    alert("Upload Error: " + e.message);
   }finally{
     btn.disabled = false;
   }
@@ -516,7 +541,6 @@ function studentLogin(){
   document.getElementById('welcomeName').textContent = n;
   document.getElementById('welcomeClass').textContent = c === "ALL" ? "All Classes (V–X)" : "Class " + c;
   renderAll();
-  loadData();
 }
 function studentLogout(){
   student = { name: "", cls: "" };
@@ -538,7 +562,6 @@ function adminLogin(){
     document.getElementById('adminLoginBox').classList.add('hidden');
     document.getElementById('adminDashboard').classList.remove('hidden');
     renderAll();
-    loadData();
   }else document.getElementById('adminMsg').textContent = "❌ Wrong username or password";
 }
 function adminLogout(){

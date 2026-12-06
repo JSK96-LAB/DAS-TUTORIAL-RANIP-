@@ -1,12 +1,13 @@
 {
   "name": "DAS TUTORIAL (RANIP)",
   "short_name": "DAS TUTORIAL",
-  "description": "English Learning App for Class V-X",
-  "start_url": "./",
+  "description": "English Learning App for Class V to X — DAS TUTORIAL (RANIP)",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eef2ff",
   "theme_color": "#5546d7",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "./icon-192.png",

@@ -499,9 +499,10 @@ async function saveMaterialItem(){
   if(file && file.size > 5 * 1024 * 1024) return alert("Please choose a PDF under 5 MB or paste a Google Drive link");
 
   btn.disabled = true;
-  msg.textContent = "⏳ Uploading PDF directly to Google Drive & Sheet...";
+  msg.textContent = "⏳ Uploading & Publishing...";
   try{
     let finalUrl = typedUrl;
+
     if(file){
       const b64 = await readPdfBase64(file);
       const out = await postToScript({
@@ -510,14 +511,17 @@ async function saveMaterialItem(){
         base64Content: b64
       });
       const cloudLink = out?.data?.url || out?.data?.downloadUrl || out?.url || out?.downloadUrl;
-      if(!cloudLink || !/^https?:\/\//i.test(String(cloudLink))){
-        throw new Error(out?.error || "Drive upload failed. Check Apps Script deployment.");
+      if(cloudLink && /^https?:\/\//i.test(String(cloudLink))){
+        finalUrl = String(cloudLink).trim();
+      } else if(typedUrl && /^https?:\/\//i.test(typedUrl)){
+        finalUrl = typedUrl;
+      } else {
+        throw new Error(out?.error || "Direct PDF upload failed. Check Apps Script permission/deployment or paste a public link.");
       }
-      finalUrl = String(cloudLink).trim();
     }
 
     if(!/^https?:\/\//i.test(finalUrl)){
-      throw new Error("Provide a valid public https:// link or upload PDF file.");
+      throw new Error("Provide a valid public https:// link or upload a PDF file.");
     }
 
     db.materials.push({ title, cls, category, url: finalUrl });
@@ -526,7 +530,7 @@ async function saveMaterialItem(){
     document.getElementById('matTitle').value = "";
     document.getElementById('matFile').value = "";
     document.getElementById('matUrl').value = "";
-    msg.textContent = "✅ Direct PDF Uploaded & Published for All Devices!";
+    msg.textContent = "✅ Uploaded & Published for All Students!";
   }catch(e){
     const errMsg = e && e.message ? e.message : "Network error";
     msg.textContent = "❌ Error: " + errMsg;
@@ -587,4 +591,138 @@ function studentLogout(){
   student = { name: "", cls: "" };
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('dashboard').classList.add('hidden');
-  document.getElement
+  document.getElementById('loginBox').classList.remove('hidden');
+}
+function showAdminLogin(){
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('adminLoginBox').classList.remove('hidden');
+}
+function showStudentLogin(){
+  document.getElementById('adminLoginBox').classList.add('hidden');
+  document.getElementById('loginBox').classList.remove('hidden');
+}
+function adminLogin(){
+  if(document.getElementById('adminUser').value.trim() === ADMIN_USER && document.getElementById('adminPass').value === ADMIN_PASS){
+    isAdmin = true;
+    document.getElementById('adminLoginBox').classList.add('hidden');
+    document.getElementById('adminDashboard').classList.remove('hidden');
+    renderAll();
+    loadData();
+  }else document.getElementById('adminMsg').textContent = "❌ Wrong username or password";
+}
+function adminLogout(){
+  isAdmin = false;
+  document.getElementById('adminDashboard').classList.add('hidden');
+  document.getElementById('loginBox').classList.remove('hidden');
+}
+function openTab(id, btn){
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.remove('hidden');
+  btn.classList.add('active');
+}
+function openSec(id){
+  renderAll();
+  document.getElementById('dashboard').classList.add('hidden');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function backDash(){
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('dashboard').classList.remove('hidden');
+  renderAll();
+}
+
+function renderAll(){
+  const map = {
+    notes: document.getElementById('notesList'),
+    ebooks: document.getElementById('ebookList'),
+    papers: document.getElementById('paperList'),
+    worksheets: document.getElementById('worksheetList')
+  };
+  Object.values(map).forEach(el => { if(el) el.innerHTML = ""; });
+
+  const visibleMats = db.materials.filter(m =>
+    !student.cls || student.cls === "ALL" || m.cls === "ALL" || m.cls === student.cls
+  );
+
+  visibleMats.forEach(m => {
+    const box = map[m.category];
+    if(!box) return;
+    box.innerHTML += `<div class="material-item">
+      <h3>${esc(m.title)}</h3>
+      <p><span class="badge">${m.cls === 'ALL' ? 'All Classes' : 'Class ' + esc(m.cls)}</span></p>
+      <a href="${esc(safeHref(m.url))}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;background:#5546d7;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">📖 Open / Download PDF</a>
+    </div>`;
+  });
+  Object.values(map).forEach(el => { if(el && !el.innerHTML) el.innerHTML = '<p class="small">No PDFs uploaded yet.</p>'; });
+
+  const lMap = {
+    spoken: document.getElementById('customSpoken'),
+    vocab: document.getElementById('customVocab'),
+    grammar: document.getElementById('customGrammar')
+  };
+  Object.values(lMap).forEach(el => { if(el) el.innerHTML = ""; });
+  db.lessons.forEach(l => {
+    const el = lMap[l.section];
+    if(el){
+      el.innerHTML += `<div class="lesson"><b>${esc(l.title)}</b>${l.body ? `<div class="small" style="margin-top:5px">${esc(l.body)}</div>` : ''}</div>`;
+    }
+  });
+
+  const qBox = document.getElementById('quizBox');
+  if(qBox){
+    qBox.innerHTML = "";
+    db.quiz.forEach((item, idx) => {
+      const opts = (item.a || []).map((o, oi) =>
+        `<label style="display:block;margin:6px 0"><input type="radio" name="qz_${idx}" value="${oi}" style="width:auto"> ${esc(o)}</label>`
+      ).join("");
+      qBox.innerHTML += `<div class="lesson"><b>${idx+1}. ${esc(item.q)}</b>${opts}</div>`;
+    });
+  }
+
+  if(isAdmin){
+    document.getElementById('matCount').textContent = db.materials.length;
+    document.getElementById('waInput').value = db.whatsapp || "";
+    document.getElementById('adminMatList').innerHTML = db.materials.map((m, i) =>
+      `<div class="material-item"><b>${esc(m.title)}</b> (${esc(m.cls)} • ${esc(m.category)}) <button type="button" class="red-btn" onclick="delMaterial(${i})">🗑️ Delete</button></div>`
+    ).join("") || '<p class="small">Empty</p>';
+
+    document.getElementById('adminQuizList').innerHTML = db.quiz.map((q, i) =>
+      `<div class="lesson"><b>Q${i+1}:</b> ${esc(q.q)} <button type="button" class="red-btn" onclick="delQuiz(${i})">🗑️ Delete</button></div>`
+    ).join("");
+
+    document.getElementById('adminLessonList').innerHTML = db.lessons.map((l, i) =>
+      `<div class="lesson"><span class="badge">${esc(l.section)}</span> <b>${esc(l.title)}</b> <button type="button" class="red-btn" onclick="delLesson(${i})">🗑️ Delete</button></div>`
+    ).join("") || '<p class="small">Empty</p>';
+  }
+}
+
+function submitQuiz(){
+  let score = 0;
+  db.quiz.forEach((item, idx) => {
+    const sel = document.querySelector(`input[name="qz_${idx}"]:checked`);
+    if(sel && Number(sel.value) === Number(item.c)) score++;
+  });
+  document.getElementById('quizScore').textContent = `Your Score: ${score} / ${db.quiz.length}`;
+}
+
+function sendDoubt(){
+  const n = document.getElementById('doubtName').value.trim() || student.name || "Student";
+  const t = document.getElementById('doubtText').value.trim();
+  const wa = (db.whatsapp || "").replace(/\D/g, '');
+  if(!t) return alert("Write your question");
+  if(!wa || wa.includes("X")) return alert("WhatsApp number not set by Admin");
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`DAS TUTORIAL Doubt\nName: ${n}\nClass: ${student.cls}\nQuestion: ${t}`)}`, '_blank', 'noopener');
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+loadData();
+</script>
+</body>
+</html>

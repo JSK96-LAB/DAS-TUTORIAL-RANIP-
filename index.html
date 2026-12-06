@@ -3,588 +3,903 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1565c0">
+<meta name="theme-color" content="#5546d7">
+<meta name="description" content="DAS TUTORIAL (RANIP) English Learning App for Class V to X">
 <title>DAS TUTORIAL (RANIP)</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef2ff,#fdf2ff);color:#25264b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef2ff,#fdf2ff);color:#25264b}
 header{background:linear-gradient(120deg,#4935c8,#a044e5,#ed58a6);color:white;padding:25px 15px;text-align:center;box-shadow:0 5px 20px #5546d733}
-header h1{margin:0;font-size:28px}
-header p{margin:6px 0 0}
-.container{max-width:1100px;margin:auto;padding:16px}
+header h1{margin:0;font-size:28px}header p{margin:6px 0 0}.container{max-width:1100px;margin:auto;padding:16px}
 .card{background:white;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 5px 20px #20205012}
 input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:11px;font-size:15px;background:#fff}
-input[type="file"]{padding:10px;background:#f8f7ff;border:2px dashed #8b7cf6;cursor:pointer}
-button{border:0;border-radius:11px;padding:12px 18px;color:white;background:#5546d7;font-weight:bold;cursor:pointer;margin:5px 3px}
-button:hover{filter:brightness(.94)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.tile{border-radius:17px;padding:18px 12px;color:white;text-align:center;cursor:pointer;min-height:115px;box-shadow:0 5px 13px #22222215;transition:.2s}
-.tile:hover{transform:translateY(-4px)}
-.tile .symbol{font-size:32px;display:block;margin-bottom:8px}
-.tile h3{font-size:15px;margin:0}
-.purple{background:linear-gradient(135deg,#6754ed,#a35bed)}
-.blue{background:linear-gradient(135deg,#168eea,#42c6ed)}
-.green{background:linear-gradient(135deg,#00a879,#4bd5a1)}
-.orange{background:linear-gradient(135deg,#f08a26,#ffc04b)}
-.pink{background:linear-gradient(135deg,#e7479a,#f783b5)}
-.teal{background:linear-gradient(135deg,#078e9c,#45c8c3)}
-.red{background:linear-gradient(135deg,#e94b55,#ff8585)}
-.yellow{background:linear-gradient(135deg,#d89b00,#f5c94d)}
-.dark{background:linear-gradient(135deg,#273c75,#5267b5)}
-.section{display:none}.section.active{display:block}.section h2{color:#5546d7}
-.lesson{background:#f2f0ff;padding:14px;border-radius:11px;margin:10px 0;border-left:4px solid #8065ec}
-.login-card{max-width:500px;margin:25px auto;text-align:center}.login-card h2{color:#5546d7}
-.admin-banner{background:linear-gradient(120deg,#25145c,#5546d7,#a044e5);color:white;padding:20px;border-radius:15px;margin-bottom:16px}
-.material-item{background:#f3f4ff;border-radius:12px;padding:15px;margin:11px 0;border-left:4px solid #6754ed}
-.material-item h3{margin:0 0 8px;color:#4935c8}
-.green-btn{background:#059669}.red-btn{background:#dc2626}.orange-btn{background:#ea8a16}
-.small{font-size:13px;color:#666}
-.badge{display:inline-block;background:#e9e4ff;color:#5546d7;padding:4px 10px;border-radius:20px;font-size:12px;margin:3px}
-.admin-link{background:transparent;color:#5546d7;border:1px solid #5546d7}
-.status-bar{background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:15px;font-size:13px;font-weight:bold;border:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.admin-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.admin-tab-btn{background:#e9e4ff;color:#4935c8}.admin-tab-btn.active{background:#5546d7;color:#fff}
-hr{border:0;border-top:1px solid #eee;margin:16px 0}
-footer{text-align:center;padding:22px;color:#777}
+input[type=file]{padding:10px;background:#f8f7ff;border:2px dashed #8b7cf6;cursor:pointer}
+button{border:0;border-radius:11px;padding:12px 18px;color:white;background:#5546d7;font-weight:bold;cursor:pointer;margin:5px 3px}button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.tile{border-radius:17px;padding:18px 12px;color:white;text-align:center;cursor:pointer;min-height:115px;box-shadow:0 5px 13px #2222;transition:.2s}.tile:hover{transform:translateY(-3px)}
+.tile .symbol{font-size:32px;display:block;margin-bottom:8px}.tile h3{font-size:15px;margin:0}
+.purple{background:linear-gradient(135deg,#6754ed,#a35bed)}.blue{background:linear-gradient(135deg,#168eea,#42c6ed)}.green{background:linear-gradient(135deg,#00a879,#4bd5a1)}.orange{background:linear-gradient(135deg,#f08a26,#ffc04b)}.pink{background:linear-gradient(135deg,#e7479a,#f783b5)}.teal{background:linear-gradient(135deg,#078e9c,#45c8c3)}.red{background:linear-gradient(135deg,#e94b55,#ff8585)}.yellow{background:linear-gradient(135deg,#d89b00,#f5c94d)}.dark{background:linear-gradient(135deg,#273c75,#5267b5)}
+.section{display:none}.section.active{display:block}.section h2{color:#5546d7}.lesson{background:#f2f0ff;padding:14px;border-radius:11px;margin:10px 0;border-left:4px solid #8065ec}
+.login-card{max-width:500px;margin:25px auto;text-align:center}.login-card h2{color:#5546d7}.admin-banner{background:linear-gradient(120deg,#25145c,#5546d7,#a044e5);color:white;padding:20px;border-radius:15px;margin-bottom:16px}
+.material-item{background:#f3f4ff;border-radius:12px;padding:15px;margin:11px 0;border-left:4px solid #6754ed}.material-item h3{margin:0 0 8px;color:#4935c8}
+.green-btn{background:#059669}.red-btn{background:#dc2626}.orange-btn{background:#ea8a16}.small{font-size:13px;color:#666}.badge{display:inline-block;background:#e9e4ff;color:#5546d7;padding:4px 10px;border-radius:20px;font-size:12px;margin:3px}
+.admin-link{background:transparent;color:#5546d7;border:1px solid #5546d7}.status-bar{background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:15px;font-size:13px;font-weight:bold;border:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.admin-tab-btn{background:#e9e4ff;color:#4935c8}.admin-tab-btn.active{background:#5546d7;color:#fff}
+hr{border:0;border-top:1px solid #eee;margin:16px 0}footer{text-align:center;padding:22px;color:#777}.action-link{display:inline-block;margin:6px 4px 0 0;text-decoration:none;background:#5546d7;color:white;padding:9px 13px;border-radius:9px}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🎓 DAS TUTORIAL (RANIP)</h1>
-  <p>Professional English Learning App | Class V–X</p>
-  <p>Learn • Practice • Improve • Succeed</p>
+<h1>🎓 DAS TUTORIAL (RANIP)</h1>
+<p>Professional English Learning App | Class V–X</p>
+<p>Learn • Practice • Improve • Succeed</p>
 </header>
 
 <div class="container">
-  <div class="status-bar">
-    <span id="statusText">⏳ Syncing cloud data...</span>
-    <div>
-      <button type="button" id="installAppBtn" class="green-btn" style="padding:6px 12px;font-size:12px;margin:0 4px 0 0" onclick="installPwa()">📲 Install App</button>
-      <button type="button" style="padding:6px 12px;font-size:12px;margin:0" onclick="loadData()">🔄 Refresh</button>
-    </div>
-  </div>
 
-  <!-- STUDENT LOGIN -->
-  <div id="loginBox" class="card login-card">
-    <h2>🎓 Student Login</h2>
-    <input type="text" id="studentName" placeholder="Enter Student Name">
-    <select id="studentClass">
-      <option value="">Select Class</option>
-      <option value="ALL">All Classes (V–X)</option>
-      <option value="V">Class V</option><option value="VI">Class VI</option>
-      <option value="VII">Class VII</option><option value="VIII">Class VIII</option>
-      <option value="IX">Class IX</option><option value="X">Class X</option>
-    </select>
-    <button type="button" onclick="studentLogin()">LOGIN</button>
-    <button type="button" id="cardInstallBtn" class="green-btn" onclick="installPwa()">📲 Install App</button>
-    <p id="loginMsg" class="small"></p>
-    <hr>
-    <button type="button" class="admin-link" onclick="showAdminLogin()">🔐 Admin Login</button>
-  </div>
+<div class="status-bar">
+<span id="statusText">⏳ Connecting to Google Sheets...</span>
+<div>
+<button id="installAppBtn" class="green-btn" onclick="installPwa()">📲 Install App</button>
+<button onclick="loadData()">🔄 Refresh</button>
+</div>
+</div>
 
-  <!-- ADMIN LOGIN -->
-  <div id="adminLoginBox" class="card login-card hidden">
-    <h2>🔐 ADMIN LOGIN</h2>
-    <input type="text" id="adminUser" placeholder="Admin Username">
-    <input type="password" id="adminPass" placeholder="Admin Password">
-    <button type="button" onclick="adminLogin()">LOGIN TO ADMIN PANEL</button>
-    <button type="button" class="admin-link" onclick="showStudentLogin()">← Student Login</button>
-    <p id="adminMsg" class="small"></p>
-  </div>
+<!-- STUDENT LOGIN -->
+<div id="loginBox" class="card login-card">
+<h2>🎓 Student Login</h2>
+<input id="studentName" placeholder="Enter Student Name">
+<select id="studentClass">
+<option value="">Select Class</option>
+<option value="ALL">All Classes (V–X)</option>
+<option>V</option><option>VI</option><option>VII</option>
+<option>VIII</option><option>IX</option><option>X</option>
+</select>
+<button onclick="studentLogin()">LOGIN</button>
+<button id="cardInstallBtn" class="green-btn" onclick="installPwa()">📲 Install App</button>
+<p id="loginMsg" class="small"></p>
+<hr>
+<button class="admin-link" onclick="showAdminLogin()">🔐 Admin Login</button>
+</div>
 
-  <!-- ADMIN DASHBOARD -->
-  <div id="adminDashboard" class="hidden">
-    <div class="admin-banner">
-      <h2>👑 ADMIN CONTROL PANEL</h2>
-      <p>DAS TUTORIAL (RANIP) — Direct PDF & Study Material Manager</p>
-      <button type="button" class="red-btn" onclick="adminLogout()">🔒 Logout Admin</button>
-    </div>
+<!-- ADMIN LOGIN -->
+<div id="adminLoginBox" class="card login-card hidden">
+<h2>🔐 ADMIN LOGIN</h2>
+<input id="adminUser" placeholder="Admin Username" autocomplete="username">
+<input id="adminPass" type="password" placeholder="Admin Password" autocomplete="current-password">
+<button onclick="adminLogin()">LOGIN TO ADMIN PANEL</button>
+<button class="admin-link" onclick="showStudentLogin()">← Student Login</button>
+<p id="adminMsg" class="small"></p>
+</div>
 
-    <div class="admin-tabs">
-      <button type="button" class="admin-tab-btn active" onclick="openTab('tabMat', this)">📄 Direct PDF / Materials</button>
-      <button type="button" class="admin-tab-btn" onclick="openTab('tabQuiz', this)">📝 MCQ Quiz</button>
-      <button type="button" class="admin-tab-btn" onclick="openTab('tabLesson', this)">🗣️ Spoken / Vocab / Grammar</button>
-      <button type="button" class="admin-tab-btn" onclick="openTab('tabWa', this)">💬 WhatsApp</button>
-    </div>
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="hidden">
+<div class="admin-banner">
+<h2>👑 ADMIN CONTROL PANEL</h2>
+<p>DAS TUTORIAL (RANIP) — Study Material Manager</p>
+<button class="red-btn" onclick="adminLogout()">🔒 Logout Admin</button>
+</div>
 
-    <!-- TAB 1: DIRECT PDF UPLOAD + LINK -->
-    <div id="tabMat" class="tab-panel">
-      <div class="card">
-        <h2>📤 Upload PDF File or Add Link</h2>
-        <input id="matTitle" placeholder="Title (e.g. Tense Complete Notes)">
-        <select id="matClass">
-          <option value="ALL">All Classes (V–X)</option>
-          <option value="V">Class V</option><option value="VI">Class VI</option>
-          <option value="VII">Class VII</option><option value="VIII">Class VIII</option>
-          <option value="IX">Class IX</option><option value="X">Class X</option>
-        </select>
-        <select id="matCat">
-          <option value="notes">PDF Notes</option>
-          <option value="ebooks">E-Books</option>
-          <option value="papers">Previous Year Papers</option>
-          <option value="worksheets">Worksheets</option>
-        </select>
-        <label class="small">Choose PDF File (Under 5 MB recommended for direct upload)</label>
-        <input id="matFile" type="file" accept="application/pdf,.pdf">
-        <input id="matUrl" placeholder="Or paste public PDF / Drive link if no file selected">
-        <button type="button" class="green-btn" id="saveMatBtn" onclick="saveMaterialItem()">📤 UPLOAD & PUBLISH</button>
-        <p id="matMsg" class="small" style="font-weight:bold;color:#4935c8"></p>
-      </div>
+<div class="admin-tabs">
+<button class="admin-tab-btn active" onclick="openTab('tabMat',this)">📄 PDF / Materials</button>
+<button class="admin-tab-btn" onclick="openTab('tabQuiz',this)">📝 MCQ Quiz</button>
+<button class="admin-tab-btn" onclick="openTab('tabLesson',this)">🗣️ Spoken / Vocab / Grammar</button>
+<button class="admin-tab-btn" onclick="openTab('tabWa',this)">💬 WhatsApp</button>
+</div>
 
-      <div class="card">
-        <h2>📋 Uploaded Materials (<span id="matCount">0</span>)</h2>
-        <div id="adminMatList"></div>
-      </div>
-    </div>
+<!-- PDF MATERIALS -->
+<div id="tabMat" class="tab-panel">
+<div class="card">
+<h2>📤 Upload PDF File or Add Link</h2>
+<input id="matTitle" placeholder="Title (e.g. Tense Complete Notes)">
+<select id="matClass">
+<option value="ALL">All Classes (V–X)</option>
+<option value="V">Class V</option><option value="VI">Class VI</option>
+<option value="VII">Class VII</option><option value="VIII">Class VIII</option>
+<option value="IX">Class IX</option><option value="X">Class X</option>
+</select>
+<select id="matCat">
+<option value="notes">PDF Notes</option>
+<option value="ebooks">E-Books</option>
+<option value="papers">Previous Year Papers</option>
+<option value="worksheets">Worksheets</option>
+</select>
+<label class="small">Choose PDF File (under 5 MB recommended)</label>
+<input id="matFile" type="file" accept="application/pdf,.pdf">
+<input id="matUrl" placeholder="Or paste public PDF / Google Drive link">
+<button class="green-btn" id="saveMatBtn" onclick="saveMaterialItem()">📤 UPLOAD & PUBLISH</button>
+<p id="matMsg" class="small"></p>
+</div>
 
-    <!-- TAB 2: QUIZ -->
-    <div id="tabQuiz" class="tab-panel hidden">
-      <div class="card">
-        <h2>➕ Add MCQ Quiz Question</h2>
-        <input id="qText" placeholder="Question">
-        <input id="qOpt0" placeholder="Option 1">
-        <input id="qOpt1" placeholder="Option 2">
-        <input id="qOpt2" placeholder="Option 3">
-        <input id="qOpt3" placeholder="Option 4">
-        <select id="qAns">
-          <option value="0">Correct: Option 1</option>
-          <option value="1">Correct: Option 2</option>
-          <option value="2">Correct: Option 3</option>
-          <option value="3">Correct: Option 4</option>
-        </select>
-        <button type="button" class="green-btn" onclick="addQuiz()">💾 SAVE QUIZ</button>
-      </div>
-      <div class="card">
-        <h2>📋 All Quiz Questions</h2>
-        <div id="adminQuizList"></div>
-      </div>
-    </div>
+<div class="card">
+<h2>📋 Uploaded Materials (<span id="matCount">0</span>)</h2>
+<div id="adminMatList"></div>
+</div>
+</div>
 
-    <!-- TAB 3: SPOKEN / VOCAB / GRAMMAR -->
-    <div id="tabLesson" class="tab-panel hidden">
-      <div class="card">
-        <h2>➕ Add Spoken English / Vocab / Grammar</h2>
-        <select id="lesSec">
-          <option value="spoken">Spoken English</option>
-          <option value="vocab">Vocab Master</option>
-          <option value="grammar">English Grammar</option>
-        </select>
-        <input id="lesTitle" placeholder="Title / Word / Topic">
-        <textarea id="lesBody" rows="3" placeholder="Details / Bengali Meaning / Examples"></textarea>
-        <button type="button" class="green-btn" onclick="addLesson()">💾 SAVE CONTENT</button>
-      </div>
-      <div class="card">
-        <h2>📋 Custom Lessons</h2>
-        <div id="adminLessonList"></div>
-      </div>
-    </div>
+<!-- QUIZ -->
+<div id="tabQuiz" class="tab-panel hidden">
+<div class="card">
+<h2>➕ Add MCQ Quiz Question</h2>
+<input id="qText" placeholder="Question">
+<input id="qOpt0" placeholder="Option 1">
+<input id="qOpt1" placeholder="Option 2">
+<input id="qOpt2" placeholder="Option 3">
+<input id="qOpt3" placeholder="Option 4">
+<select id="qAns">
+<option value="0">Correct: Option 1</option>
+<option value="1">Correct: Option 2</option>
+<option value="2">Correct: Option 3</option>
+<option value="3">Correct: Option 4</option>
+</select>
+<button class="green-btn" onclick="addQuiz()">💾 SAVE QUIZ</button>
+</div>
+<div class="card">
+<h2>📋 All Quiz Questions</h2>
+<div id="adminQuizList"></div>
+</div>
+</div>
 
-    <!-- TAB 4: WHATSAPP -->
-    <div id="tabWa" class="tab-panel hidden">
-      <div class="card">
-        <h2>💬 Doubt WhatsApp Number</h2>
-        <input id="waInput" placeholder="91XXXXXXXXXX">
-        <button type="button" class="green-btn" onclick="saveWa()">💾 SAVE NUMBER</button>
-      </div>
-    </div>
-  </div>
+<!-- SPOKEN / VOCAB / GRAMMAR ADMIN -->
+<div id="tabLesson" class="tab-panel hidden">
+<div class="card">
+<h2>➕ Add Spoken English / Vocab / Grammar</h2>
+<select id="lesSec">
+<option value="spoken">Spoken English</option>
+<option value="vocab">Vocab Master</option>
+<option value="grammar">English Grammar</option>
+</select>
+<input id="lesTitle" placeholder="Title / Word / Topic">
+<textarea id="lesBody" rows="4" placeholder="Details / Bengali Meaning / Examples"></textarea>
+<button class="green-btn" onclick="addLesson()">💾 SAVE CONTENT</button>
+</div>
+<div class="card">
+<h2>📋 Custom Lessons</h2>
+<div id="adminLessonList"></div>
+</div>
+</div>
 
-  <!-- STUDENT DASHBOARD -->
-  <div id="dashboard" class="hidden">
-    <div class="card">
-      <h2>🌟 Welcome, <span id="welcomeName"></span>! (<span id="welcomeClass"></span>)</h2>
-      <button type="button" onclick="studentLogout()">Logout</button>
-    </div>
+<!-- WHATSAPP -->
+<div id="tabWa" class="tab-panel">
+<div class="card">
+<h2>💬 Doubt WhatsApp Number</h2>
+<input id="waInput" placeholder="91XXXXXXXXXX">
+<button class="green-btn" onclick="saveWa()">💾 SAVE NUMBER</button>
+</div>
+</div>
+</div>
 
-    <div class="grid">
-      <div class="tile purple" onclick="openSec('spoken')"><span class="symbol">🗣️</span><h3>Spoken English</h3></div>
-      <div class="tile blue" onclick="openSec('vocab')"><span class="symbol">📖</span><h3>Vocab Master</h3></div>
-      <div class="tile green" onclick="openSec('quiz')"><span class="symbol">📝</span><h3>Online MCQ Quiz</h3></div>
-      <div class="tile orange" onclick="openSec('doubt')"><span class="symbol">❓</span><h3>Doubt Questions</h3></div>
-      <div class="tile pink" onclick="openSec('ebooks')"><span class="symbol">📚</span><h3>E-Books</h3></div>
-      <div class="tile teal" onclick="openSec('notes')"><span class="symbol">📄</span><h3>PDF Notes</h3></div>
-      <div class="tile red" onclick="openSec('papers')"><span class="symbol">📑</span><h3>Previous Year Papers</h3></div>
-      <div class="tile yellow" onclick="openSec('grammar')"><span class="symbol">✍️</span><h3>English Grammar</h3></div>
-      <div class="tile dark" onclick="openSec('worksheets')"><span class="symbol">📒</span><h3>Worksheets</h3></div>
-    </div>
-  </div>
+<!-- STUDENT DASHBOARD -->
+<div id="dashboard" class="hidden">
+<div class="card">
+<h2>🌟 Welcome, <span id="welcomeName"></span>! (<span id="welcomeClass"></span>)</h2>
+<button onclick="studentLogout()">Logout</button>
+</div>
 
-  <!-- STUDENT SECTIONS -->
-  <div class="card section" id="spoken">
-    <button type="button" onclick="backDash()">← Dashboard</button>
-    <h2>🗣️ Spoken English Course</h2>
-    <div class="lesson">Lesson 1: Self Introduction</div>
-    <div class="lesson">Lesson 2: Greetings and Conversation</div>
-    <div class="lesson">Lesson 3: Daily Use English Sentences</div>
-    <div class="lesson">Lesson 4: Asking Questions</div>
-    <div id="customSpoken"></div>
-  </div>
+<div class="grid">
+<div class="tile purple" onclick="openSec('spoken')"><span class="symbol">🗣️</span><h3>Spoken English</h3></div>
+<div class="tile blue" onclick="openSec('vocab')"><span class="symbol">📖</span><h3>Vocab Master</h3></div>
+<div class="tile green" onclick="openSec('quiz')"><span class="symbol">📝</span><h3>Online MCQ Quiz</h3></div>
+<div class="tile orange" onclick="openSec('doubt')"><span class="symbol">❓</span><h3>Doubt Questions</h3></div>
+<div class="tile pink" onclick="openSec('ebooks')"><span class="symbol">📚</span><h3>E-Books</h3></div>
+<div class="tile teal" onclick="openSec('notes')"><span class="symbol">📄</span><h3>PDF Notes</h3></div>
+<div class="tile red" onclick="openSec('papers')"><span class="symbol">📑</span><h3>Previous Year Papers</h3></div>
+<div class="tile yellow" onclick="openSec('grammar')"><span class="symbol">✍️</span><h3>English Grammar</h3></div>
+<div class="tile dark" onclick="openSec('worksheets')"><span class="symbol">📒</span><h3>Worksheets</h3></div>
+</div>
+</div>
 
-  <div class="card section" id="vocab">
-    <button type="button" onclick="backDash()">← Dashboard</button>
-    <h2>📖 Vocab Master</h2>
-    <div class="lesson"><b>Beautiful</b> — সুন্দর</div>
-    <div class="lesson"><b>Brave</b> — সাহসী</div>
-    <div class="lesson"><b>Honest</b> — সৎ</div>
-    <div class="lesson"><b>Knowledge</b> — জ্ঞান</div>
-    <div id="customVocab"></div>
-  </div>
+<!-- STUDENT SECTIONS -->
+<div class="card section" id="spoken">
+<button onclick="backDash()">← Dashboard</button>
+<h2>🗣️ Spoken English Course</h2>
+<div class="lesson">Lesson 1: Self Introduction</div>
+<div class="lesson">Lesson 2: Greetings and Conversation</div>
+<div class="lesson">Lesson 3: Daily Use English Sentences</div>
+<div class="lesson">Lesson 4: Asking Questions</div>
+<div id="customSpoken"></div>
+</div>
 
-  <div class="card section" id="quiz">
-    <button type="button" onclick="backDash()">← Dashboard</button>
-    <h2>📝 Online MCQ Quiz</h2>
-    <div id="quizBox"></div>
-    <button type="button" onclick="submitQuiz()">Submit Quiz</button>
-    <h3 id="quizScore"></h3>
-  </div>
+<div class="card section" id="vocab">
+<button onclick="backDash()">← Dashboard</button>
+<h2>📖 Vocab Master</h2>
+<div class="lesson"><b>Beautiful</b> — সুন্দর</div>
+<div class="lesson"><b>Brave</b> — সাহসী</div>
+<div class="lesson"><b>Honest</b> — সৎ</div>
+<div class="lesson"><b>Knowledge</b> — জ্ঞান</div>
+<div id="customVocab"></div>
+</div>
 
-  <div class="card section" id="doubt">
-    <button type="button" onclick="backDash()">← Dashboard</button>
-    <h2>❓ Ask Your English Doubt</h2>
-    <input id="doubtName" placeholder="Student Name">
-    <textarea id="doubtText" rows="4" placeholder="Write your English question"></textarea>
-    <button type="button" onclick="sendDoubt()">Send on WhatsApp</button>
-  </div>
+<div class="card section" id="quiz">
+<button onclick="backDash()">← Dashboard</button>
+<h2>📝 Online MCQ Quiz</h2>
+<div id="quizBox"></div>
+<button onclick="submitQuiz()">Submit Quiz</button>
+<h3 id="quizScore"></h3>
+</div>
 
-  <div class="card section" id="ebooks"><button type="button" onclick="backDash()">← Dashboard</button><h2>📚 E-Books</h2><div id="ebookList"></div></div>
-  <div class="card section" id="notes"><button type="button" onclick="backDash()">← Dashboard</button><h2>📄 PDF Notes</h2><div id="notesList"></div></div>
-  <div class="card section" id="papers"><button type="button" onclick="backDash()">← Dashboard</button><h2>📑 Previous Year Papers</h2><div id="paperList"></div></div>
+<div class="card section" id="doubt">
+<button onclick="backDash()">← Dashboard</button>
+<h2>❓ Ask Your English Doubt</h2>
+<input id="doubtName" placeholder="Student Name">
+<textarea id="doubtText" rows="4" placeholder="Write your English question"></textarea>
+<button onclick="sendDoubt()">Send on WhatsApp</button>
+</div>
 
-  <div class="card section" id="grammar">
-    <button type="button" onclick="backDash()">← Dashboard</button>
-    <h2>✍️ English Grammar</h2>
-    <div class="lesson">Parts of Speech</div>
-    <div class="lesson">Tense</div>
-    <div class="lesson">Articles & Prepositions</div>
-    <div class="lesson">Voice Change & Narration</div>
-    <div id="customGrammar"></div>
-  </div>
+<div class="card section" id="ebooks">
+<button onclick="backDash()">← Dashboard</button>
+<h2>📚 E-Books</h2>
+<div id="ebookList"></div>
+</div>
 
-  <div class="card section" id="worksheets"><button type="button" onclick="backDash()">← Dashboard</button><h2>📒 Worksheets</h2><div id="worksheetList"></div></div>
+<div class="card section" id="notes">
+<button onclick="backDash()">← Dashboard</button>
+<h2>📄 PDF Notes</h2>
+<div id="notesList"></div>
+</div>
+
+<div class="card section" id="papers">
+<button onclick="backDash()">← Dashboard</button>
+<h2>📑 Previous Year Papers</h2>
+<div id="paperList"></div>
+</div>
+
+<div class="card section" id="grammar">
+<button onclick="backDash()">← Dashboard</button>
+<h2>✍️ English Grammar</h2>
+<div class="lesson">Parts of Speech</div>
+<div class="lesson">Tense</div>
+<div class="lesson">Articles & Prepositions</div>
+<div class="lesson">Voice Change & Narration</div>
+<div id="customGrammar"></div>
+</div>
+
+<div class="card section" id="worksheets">
+<button onclick="backDash()">← Dashboard</button>
+<h2>📒 Worksheets</h2>
+<div id="worksheetList"></div>
+</div>
+
 </div>
 
 <footer><b>DAS TUTORIAL (RANIP)</b> | Class V–X</footer>
 
 <script>
-const ADMIN_USER = "admin";
-const ADMIN_PASS = "s@123";
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpiLJV9a20KKWXAvIJyJq-6nVcvzQNHwkDMy0RiTnw4L4lBBrkFWfP3FOTypwdM3PT/exec";
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbz1eNfY8kY6nrnBLSqRcb8Ua9wJVw9JXcWH6TkFKi7DD4YXZhLRM_aXHBMg1IUeJbk/exec";
 
-const DEFAULT_QUIZ = [
-  {q:'What is the plural of Child?',a:['Childs','Children','Childes','Childrens'],c:1},
-  {q:'Choose the correct verb: She ___ to school.',a:['go','going','goes','gone'],c:2},
-  {q:'Choose the correct article: ___ apple.',a:['A','An','The','No article'],c:1}
+const DEFAULT_QUIZ=[
+{q:"What is the plural of Child?",a:["Childs","Children","Childes","Childrens"],c:1},
+{q:"Choose the correct verb: She ___ to school.",a:["go","going","goes","gone"],c:2},
+{q:"Choose the correct article: ___ apple.",a:["A","An","The","No article"],c:1}
 ];
 
-const mem = {};
-function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k] || null; } }
-function storeSet(k,v){ mem[k] = String(v); try{ localStorage.setItem(k, String(v)); }catch(e){} }
+let db={
+materials:[],
+quiz:DEFAULT_QUIZ.slice(),
+lessons:[],
+whatsapp:"91XXXXXXXXXX"
+};
 
-let isAdmin = false;
-let student = { name: "", cls: "" };
-let db = { materials: [], quiz: [...DEFAULT_QUIZ], lessons: [], whatsapp: "91XXXXXXXXXX" };
-let deferredPrompt = null;
+let student={name:"",cls:""};
+let adminToken="";
+let deferredPrompt=null;
 
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
+const $=id=>document.getElementById(id);
+
+function esc(s){
+return String(s??"")
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;")
+.replace(/'/g,"&#39;");
+}
+
+function safeUrl(u){
+try{
+const x=new URL(String(u));
+return ["http:","https:"].includes(x.protocol)?x.href:"#";
+}catch(e){
+return "#";
+}
+}
+
+function setStatus(s,err=false){
+$("statusText").textContent=s;
+$("statusText").style.color=err?"#dc2626":"#059669";
+}
+
+window.addEventListener("beforeinstallprompt",e=>{
+e.preventDefault();
+deferredPrompt=e;
 });
 
-window.addEventListener("appinstalled", () => {
-  deferredPrompt = null;
+window.addEventListener("appinstalled",()=>{
+deferredPrompt=null;
 });
 
 async function installPwa(){
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice.catch(() => {});
-    deferredPrompt = null;
-  } else {
-    alert("Browser menu (⋮) -> 'Install app' or 'Add to Home screen' tap korun.");
-  }
+if(deferredPrompt){
+deferredPrompt.prompt();
+await deferredPrompt.userChoice.catch(()=>{});
+deferredPrompt=null;
+}else{
+alert("Chrome menu (⋮) → Install app / Add to Home screen নির্বাচন করুন।");
+}
 }
 
-function esc(s){
-  return String(s || "").replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">").replace(/"/g,""").replace(/'/g,"'");
-}
-function safeHref(u){
-  const t = String(u || "").trim();
-  return /^https?:\/\//i.test(t) ? t : "#";
-}
-function setStatus(msg, isErr = false){
-  const el = document.getElementById('statusText');
-  el.textContent = msg;
-  el.style.color = isErr ? '#dc2626' : '#059669';
+function jsonp(params,timeout=10000){
+return new Promise((resolve,reject)=>{
+const cb="das_cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+const s=document.createElement("script");
+const q=new URLSearchParams({...params,callback:cb,_:Date.now()});
+const timer=setTimeout(()=>{
+cleanup();
+reject(new Error("Server timeout"));
+},timeout);
+
+function cleanup(){
+clearTimeout(timer);
+delete window[cb];
+s.remove();
 }
 
-function saveLocal(){
-  try{ storeSet("das_tut_db_v2", JSON.stringify(db)); }catch(e){}
-}
-function loadLocal(){
-  try{
-    const raw = storeGet("das_tut_db_v2");
-    if(!raw) return;
-    const p = JSON.parse(raw);
-    if(Array.isArray(p.materials)) db.materials = p.materials;
-    if(Array.isArray(p.quiz) && p.quiz.length) db.quiz = p.quiz;
-    if(Array.isArray(p.lessons)) db.lessons = p.lessons;
-    if(p.whatsapp) db.whatsapp = p.whatsapp;
-  }catch(e){}
+window[cb]=d=>{
+cleanup();
+resolve(d);
+};
+
+s.onerror=()=>{
+cleanup();
+reject(new Error("Could not connect to Apps Script"));
+};
+
+s.src=SCRIPT_URL+"?"+q.toString();
+document.body.appendChild(s);
+});
 }
 
-function normalizePayload(raw){
-  if(!raw || typeof raw !== "object") return null;
-  const src = (raw.data && typeof raw.data === "object") ? raw.data : raw;
-  const out = {};
-  if(Array.isArray(src.materials)){
-    out.materials = src.materials
-      .filter(m => m && (m.title || m.url))
-      .map(m => ({
-        title: String(m.title || m.name || "Study Material"),
-        cls: String(m.cls || m.class || "ALL"),
-        category: String(m.category || m.cat || "notes"),
-        url: String(m.url || m.link || "")
-      }));
-  }
-  if(Array.isArray(src.quiz) && src.quiz.length){
-    out.quiz = src.quiz.map(q => ({
-      q: String(q.q || q.question || ""),
-      a: Array.isArray(q.a) ? q.a.map(x => String(x || "")) : [String(q.opt1 || ""), String(q.opt2 || ""), String(q.opt3 || ""), String(q.opt4 || "")],
-      c: Number(q.c ?? q.correct ?? q.answer ?? 0)
-    })).filter(q => q.q);
-  }
-  if(Array.isArray(src.lessons)){
-    out.lessons = src.lessons.map(l => ({
-      section: String(l.section || "spoken"),
-      title: String(l.title || ""),
-      body: String(l.body || l.desc || "")
-    })).filter(l => l.title);
-  }
-  if(src.whatsapp) out.whatsapp = String(src.whatsapp);
-  return out;
-}
+async function post(payload){
+if(!adminToken) throw new Error("Admin login required.");
 
-function applyRemote(raw){
-  const data = normalizePayload(raw);
-  if(!data) return;
-  if(Array.isArray(data.materials)) db.materials = data.materials;
-  if(Array.isArray(data.quiz) && data.quiz.length) db.quiz = data.quiz;
-  if(Array.isArray(data.lessons)) db.lessons = data.lessons;
-  if(data.whatsapp) db.whatsapp = data.whatsapp;
-  saveLocal();
-}
+const body=JSON.stringify({
+...payload,
+token:adminToken
+});
 
-function jsonpGet(url, ms = 5000){
-  return new Promise((resolve, reject) => {
-    const cb = "dasCb_" + Date.now() + "_" + Math.floor(Math.random()*9999);
-    const sc = document.createElement("script");
-    const sep = url.includes("?") ? "&" : "?";
-    const tm = setTimeout(() => { done(); reject(new Error("timeout")); }, ms);
-    function done(){
-      clearTimeout(tm);
-      if(sc.parentNode) sc.parentNode.removeChild(sc);
-      try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
-    }
-    window[cb] = d => { done(); resolve(d); };
-    sc.onerror = () => { done(); reject(new Error("error")); };
-    sc.src = `${url}${sep}callback=${cb}&t=${Date.now()}`;
-    document.body.appendChild(sc);
-  });
+await fetch(SCRIPT_URL,{
+method:"POST",
+mode:"no-cors",
+credentials:"omit",
+headers:{"Content-Type":"text/plain;charset=utf-8"},
+body
+});
+
+await new Promise(r=>setTimeout(r,1300));
+await loadData();
+return true;
 }
 
 async function loadData(){
-  loadLocal();
-  renderAll();
-  setStatus(`⏳ Syncing (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)...`);
+setStatus("⏳ Syncing Google Sheets...");
 
-  let finished = false;
-  const finish = d => {
-    if(finished || !d || typeof d !== "object") return;
-    finished = true;
-    clearTimeout(guard);
-    applyRemote(d);
-    renderAll();
-    setStatus(`🟢 Live (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
-  };
+try{
+const d=await jsonp({});
 
-  const guard = setTimeout(() => {
-    if(finished) return;
-    finished = true;
-    renderAll();
-    setStatus(`🟢 Ready (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
-  }, 3500);
-
-  fetch(`${SCRIPT_URL}?t=${Date.now()}`, { redirect: "follow" })
-    .then(r => r.ok ? r.text() : Promise.reject())
-    .then(txt => {
-      try{ return JSON.parse(txt); }
-      catch(e){
-        const m = txt.match(/^[a-zA-Z0-9_$]+\(([\s\S]*)\);?\s*$/);
-        return m ? JSON.parse(m[1]) : null;
-      }
-    })
-    .then(finish)
-    .catch(() => {});
-
-  jsonpGet(SCRIPT_URL, 3200)
-    .then(finish)
-    .catch(() => {});
+if(d&&d.success===false){
+throw new Error(d.error||"Load failed");
 }
 
-async function postToScript(payload){
-  const res = await fetch(SCRIPT_URL, {
-    method: "POST",
-    mode: "cors",
-    credentials: "omit",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload),
-    redirect: "follow"
-  });
-  const txt = await res.text();
-  try{
-    return JSON.parse(txt);
-  }catch(e){
-    return { success: res.ok, raw: txt };
-  }
+db={
+materials:Array.isArray(d.materials)?d.materials:[],
+quiz:Array.isArray(d.quiz)?d.quiz:[],
+lessons:Array.isArray(d.lessons)?d.lessons:[],
+whatsapp:d.whatsapp||"91XXXXXXXXXX"
+};
+
+renderAll();
+
+setStatus(
+"🟢 Live • "+
+db.materials.length+
+" PDFs • "+
+db.quiz.length+
+" Quiz Questions"
+);
+
+}catch(e){
+setStatus("⚠️ Cloud connection failed: "+e.message,true);
+}
 }
 
-async function syncToCloud(){
-  saveLocal();
-  renderAll();
-  setStatus("⏳ Saving to Google Sheet...");
-  const cleanDb = {
-    materials: db.materials.filter(m => m && /^https?:\/\//i.test(String(m.url || "").trim())),
-    quiz: db.quiz,
-    lessons: db.lessons,
-    whatsapp: db.whatsapp
-  };
-  const out = await postToScript({ action: "saveAll", data: cleanDb });
-  if(out && out.success === false){
-    throw new Error(out.error || "Cloud save failed");
-  }
-  await loadData();
+function showAdminLogin(){
+$("loginBox").classList.add("hidden");
+$("adminLoginBox").classList.remove("hidden");
 }
 
-function readPdfBase64(file){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => {
-      const dataUrl = String(r.result || "");
-      const b64 = dataUrl.split(",")[1] || "";
-      if(!b64) return reject(new Error("Could not read PDF"));
-      resolve(b64);
-    };
-    r.onerror = () => reject(new Error("File read failed"));
-    r.readAsDataURL(file);
-  });
+function showStudentLogin(){
+$("adminLoginBox").classList.add("hidden");
+$("loginBox").classList.remove("hidden");
 }
 
-async function saveMaterialItem(){
-  const title = document.getElementById('matTitle').value.trim();
-  const cls = document.getElementById('matClass').value;
-  const category = document.getElementById('matCat').value;
-  const file = document.getElementById('matFile').files && document.getElementById('matFile').files[0];
-  const typedUrl = document.getElementById('matUrl').value.trim();
-  const msg = document.getElementById('matMsg');
-  const btn = document.getElementById('saveMatBtn');
+async function adminLogin(){
+const user=$("adminUser").value.trim();
+const pass=$("adminPass").value;
 
-  if(!title) return alert("Enter Title");
-  if(!file && !typedUrl) return alert("Choose a PDF file or enter a public link");
-  if(file && file.size > 5 * 1024 * 1024) return alert("Please choose a PDF under 5 MB or paste a Google Drive link");
+$("adminMsg").textContent="Checking login...";
 
-  btn.disabled = true;
-  msg.textContent = "⏳ Uploading PDF directly to Google Drive & Sheet...";
-  try{
-    let finalUrl = typedUrl;
-    if(file){
-      const b64 = await readPdfBase64(file);
-      const out = await postToScript({
-        action: "uploadPdf",
-        fileName: file.name,
-        base64Content: b64
-      });
-      const cloudLink = out?.data?.url || out?.data?.downloadUrl || out?.url || out?.downloadUrl;
-      if(!cloudLink || !/^https?:\/\//i.test(String(cloudLink))){
-        throw new Error(out?.error || "Drive upload failed. Check Apps Script deployment.");
-      }
-      finalUrl = String(cloudLink).trim();
-    }
+try{
+const d=await jsonp({
+action:"adminLogin",
+username:user,
+password:pass
+});
 
-    if(!/^https?:\/\//i.test(finalUrl)){
-      throw new Error("Provide a valid public https:// link or upload PDF file.");
-    }
-
-    db.materials.push({ title, cls, category, url: finalUrl });
-    await syncToCloud();
-
-    document.getElementById('matTitle').value = "";
-    document.getElementById('matFile').value = "";
-    document.getElementById('matUrl').value = "";
-    msg.textContent = "✅ Direct PDF Uploaded & Published for All Devices!";
-  }catch(e){
-    const errMsg = e && e.message ? e.message : "Network error";
-    msg.textContent = "❌ Error: " + errMsg;
-    alert("Upload Error: " + errMsg);
-  }finally{
-    btn.disabled = false;
-  }
+if(!d.success){
+throw new Error(d.error||"Login failed");
 }
 
-async function delMaterial(i){
-  db.materials.splice(i, 1);
-  await syncToCloud();
+adminToken=d.token;
+sessionStorage.setItem("das_admin_token",adminToken);
+
+$("adminPass").value="";
+$("adminLoginBox").classList.add("hidden");
+$("adminDashboard").classList.remove("hidden");
+
+$("waInput").value=db.whatsapp;
+renderAll();
+
+}catch(e){
+$("adminMsg").textContent="❌ "+e.message;
+}
 }
 
-async function addQuiz(){
-  const q = document.getElementById('qText').value.trim();
-  const a = [0,1,2,3].map(i => document.getElementById('qOpt'+i).value.trim());
-  const c = Number(document.getElementById('qAns').value);
-  if(!q || a.some(x => !x)) return alert("Enter question and all 4 options");
-  db.quiz.push({ q, a, c });
-  document.getElementById('qText').value = "";
-  [0,1,2,3].forEach(i => document.getElementById('qOpt'+i).value = "");
-  await syncToCloud();
-}
-async function delQuiz(i){ db.quiz.splice(i, 1); await syncToCloud(); }
-
-async function addLesson(){
-  const section = document.getElementById('lesSec').value;
-  const title = document.getElementById('lesTitle').value.trim();
-  const body = document.getElementById('lesBody').value.trim();
-  if(!title) return alert("Enter Title");
-  db.lessons.push({ section, title, body });
-  document.getElementById('lesTitle').value = "";
-  document.getElementById('lesBody').value = "";
-  await syncToCloud();
-}
-async function delLesson(i){ db.lessons.splice(i, 1); await syncToCloud(); }
-
-async function saveWa(){
-  db.whatsapp = document.getElementById('waInput').value.trim().replace(/\D/g, '');
-  await syncToCloud();
-  alert("WhatsApp number saved!");
+function adminLogout(){
+adminToken="";
+sessionStorage.removeItem("das_admin_token");
+$("adminDashboard").classList.add("hidden");
+showStudentLogin();
 }
 
 function studentLogin(){
-  const n = document.getElementById('studentName').value.trim();
-  const c = document.getElementById('studentClass').value;
-  if(!n || !c) return document.getElementById('loginMsg').textContent = "Enter name and select class.";
-  student = { name: n, cls: c };
-  document.getElementById('loginBox').classList.add('hidden');
-  document.getElementById('dashboard').classList.remove('hidden');
-  document.getElementById('welcomeName').textContent = n;
-  document.getElementById('welcomeClass').textContent = c === "ALL" ? "All Classes (V–X)" : "Class " + c;
-  renderAll();
-  loadData();
+const n=$("studentName").value.trim();
+const c=$("studentClass").value;
+
+if(!n||!c){
+$("loginMsg").textContent="Enter your name and select class.";
+return;
 }
+
+student={name:n,cls:c};
+
+$("loginBox").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+
+$("welcomeName").textContent=n;
+$("welcomeClass").textContent=
+c==="ALL"?"All Classes (V–X)":"Class "+c;
+
+$("doubtName").value=n;
+
+renderAll();
+loadData();
+}
+
 function studentLogout(){
-  student = { name: "", cls: "" };
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.getElementById('dashboard').classList.add('hidden');
-  document.getElement
+student={name:"",cls:""};
+
+document.querySelectorAll(".section").forEach(x=>
+x.classList.remove("active")
+);
+
+$("dashboard").classList.add("hidden");
+$("loginBox").classList.remove("hidden");
+}
+
+function openTab(id,btn){
+document.querySelectorAll(".tab-panel").forEach(x=>
+x.classList.add("hidden")
+);
+
+$(id).classList.remove("hidden");
+
+document.querySelectorAll(".admin-tab-btn").forEach(x=>
+x.classList.remove("active")
+);
+
+btn.classList.add("active");
+}
+
+function openSec(id){
+document.querySelectorAll(".section").forEach(x=>
+x.classList.remove("active")
+);
+
+$("dashboard").classList.add("hidden");
+$(id).classList.add("active");
+}
+
+function backDash(){
+document.querySelectorAll(".section").forEach(x=>
+x.classList.remove("active")
+);
+
+$("dashboard").classList.remove("hidden");
+}
+
+function classMatches(m){
+return !student.cls||
+student.cls==="ALL"||
+m.cls==="ALL"||
+m.cls===student.cls;
+}
+
+function renderMaterials(category,target){
+const items=db.materials.filter(m=>
+m.category===category&&classMatches(m)
+);
+
+$(target).innerHTML=items.length
+?items.map(m=>`
+<div class="material-item">
+<h3>${esc(m.title)}</h3>
+<span class="badge">Class ${esc(m.cls)}</span>
+<a class="action-link"
+href="${esc(safeUrl(m.url))}"
+target="_blank" rel="noopener">
+Open / Download PDF
+</a>
+</div>
+`).join("")
+:'<p class="small">No materials published yet.</p>';
+}
+
+function renderAll(){
+$("matCount").textContent=db.materials.length;
+
+$("adminMatList").innerHTML=db.materials.length
+?db.materials.map(m=>`
+<div class="material-item">
+<b>${esc(m.title)}</b>
+<span class="badge">${esc(m.category)}</span>
+<div class="small">Class ${esc(m.cls)}</div>
+<a class="action-link"
+href="${esc(safeUrl(m.url))}"
+target="_blank" rel="noopener">Open</a>
+<button class="red-btn"
+onclick="delMaterial('${esc(m.id)}')">Delete</button>
+</div>
+`).join("")
+:"<p>No materials yet.</p>";
+
+$("adminQuizList").innerHTML=db.quiz.map(q=>`
+<div class="material-item">
+<b>${esc(q.q)}</b>
+<button class="red-btn"
+onclick="delQuiz('${esc(q.id||"")}')">Delete</button>
+</div>
+`).join("")||"<p>No quiz questions.</p>";
+
+$("adminLessonList").innerHTML=db.lessons.map(l=>`
+<div class="material-item">
+<b>${esc(l.title)}</b>
+<span class="badge">${esc(l.section)}</span>
+<button class="red-btn"
+onclick="delLesson('${esc(l.id)}')">Delete</button>
+</div>
+`).join("")||"<p>No custom lessons.</p>";
+
+$("customSpoken").innerHTML=renderLessons("spoken");
+$("customVocab").innerHTML=renderLessons("vocab");
+$("customGrammar").innerHTML=renderLessons("grammar");
+
+renderMaterials("ebooks","ebookList");
+renderMaterials("notes","notesList");
+renderMaterials("papers","paperList");
+renderMaterials("worksheets","worksheetList");
+
+renderQuiz();
+}
+
+function renderLessons(section){
+const a=db.lessons.filter(x=>x.section===section);
+
+return a.map(x=>`
+<div class="lesson">
+<b>${esc(x.title)}</b>
+<p>${esc(x.body).replace(/\n/g,"<br>")}</p>
+</div>
+`).join("")||
+'<p class="small">No additional lessons published yet.</p>';
+}
+
+function renderQuiz(){
+$("quizBox").innerHTML=db.quiz.length
+?db.quiz.map((q,i)=>`
+<div class="material-item">
+<b>${i+1}. ${esc(q.q)}</b>
+${q.a.map((a,j)=>`
+<label style="display:block;margin:8px">
+<input style="width:auto;margin-right:7px"
+type="radio" name="quiz_${i}" value="${j}">
+${esc(a)}
+</label>
+`).join("")}
+</div>
+`).join("")
+:"<p>No quiz questions available.</p>";
+
+$("quizScore").textContent="";
+}
+
+function submitQuiz(){
+let score=0,answered=0;
+
+db.quiz.forEach((q,i)=>{
+const x=document.querySelector(
+`input[name="quiz_${i}"]:checked`
+);
+
+if(x){
+answered++;
+if(Number(x.value)===Number(q.c)) score++;
+}
+});
+
+$("quizScore").textContent=
+`Your Score: ${score} / ${db.quiz.length} • Answered: ${answered}`;
+}
+
+async function readBase64(file){
+return new Promise((res,rej)=>{
+const r=new FileReader();
+
+r.onload=()=>{
+res(String(r.result).split(",")[1]||"");
+};
+
+r.onerror=()=>rej(new Error("Could not read file"));
+r.readAsDataURL(file);
+});
+}
+
+async function saveMaterialItem(){
+const title=$("matTitle").value.trim();
+const cls=$("matClass").value;
+const category=$("matCat").value;
+const file=$("matFile").files[0];
+const typed=$("matUrl").value.trim();
+const btn=$("saveMatBtn");
+
+if(!title) return alert("Enter a title.");
+if(!file&&!typed) return alert("Choose a PDF or enter a link.");
+
+if(file&&(file.type!=="application/pdf"||file.size>5*1024*1024)){
+return alert("Please select a PDF under 5 MB.");
+}
+
+btn.disabled=true;
+$("matMsg").textContent="Uploading...";
+
+try{
+let url=typed;
+
+if(file){
+const b64=await readBase64(file);
+const result=await uploadPdfPost(file.name,b64);
+url=result;
+}
+
+await post({
+action:"addMaterial",
+title,
+cls,
+category,
+url
+});
+
+$("matTitle").value="";
+$("matFile").value="";
+$("matUrl").value="";
+
+$("matMsg").textContent=
+"Published. Refresh the student app to see it.";
+
+}catch(e){
+$("matMsg").textContent="Error: "+e.message;
+alert(e.message);
+
+}finally{
+btn.disabled=false;
+}
+}
+
+async function uploadPdfPost(fileName,base64Content){
+const nonce="das_upload_"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+
+const payload=JSON.stringify({
+action:"uploadPdf",
+fileName,
+base64Content,
+token:adminToken
+});
+
+return new Promise((resolve,reject)=>{
+const iframe=document.createElement("iframe");
+const form=document.createElement("form");
+const input=document.createElement("input");
+
+iframe.name=nonce;
+iframe.style.display="none";
+
+form.method="POST";
+form.action=SCRIPT_URL+
+"?bridge=1&nonce="+encodeURIComponent(nonce);
+form.target=nonce;
+form.style.display="none";
+
+input.type="hidden";
+input.name="payload";
+input.value=payload;
+
+form.appendChild(input);
+
+const timer=setTimeout(cleanupReject,45000);
+
+function cleanup(){
+clearTimeout(timer);
+window.removeEventListener("message",onMessage);
+form.remove();
+iframe.remove();
+}
+
+function cleanupReject(){
+cleanup();
+reject(new Error(
+"PDF upload timed out. Check Apps Script deployment and try again."
+));
+}
+
+function onMessage(event){
+const d=event.data;
+
+if(!d||d.nonce!==nonce) return;
+
+cleanup();
+
+if(d.response&&d.response.success&&d.response.url){
+resolve(d.response.url);
+}else{
+reject(new Error(
+(d.response&&d.response.error)||"PDF upload failed."
+));
+}
+}
+
+window.addEventListener("message",onMessage);
+
+document.body.appendChild(iframe);
+document.body.appendChild(form);
+
+form.submit();
+});
+}
+
+async function delMaterial(id){
+if(!confirm("Delete this material?")) return;
+
+try{
+await post({action:"deleteMaterial",id});
+}catch(e){
+alert(e.message);
+}
+}
+
+async function addQuiz(){
+const q=$("qText").value.trim();
+const a=[0,1,2,3].map(i=>$("qOpt"+i).value.trim());
+const c=Number($("qAns").value);
+
+if(!q||a.some(x=>!x)){
+return alert("Enter question and all four options.");
+}
+
+try{
+await post({action:"addQuiz",q,a,c});
+
+$("qText").value="";
+[0,1,2,3].forEach(i=>$("qOpt"+i).value="");
+
+}catch(e){
+alert(e.message);
+}
+}
+
+async function delQuiz(id){
+if(!confirm("Delete this quiz question?")) return;
+
+try{
+await post({action:"deleteQuiz",id});
+}catch(e){
+alert(e.message);
+}
+}
+
+async function addLesson(){
+const section=$("lesSec").value;
+const title=$("lesTitle").value.trim();
+const body=$("lesBody").value.trim();
+
+if(!title) return alert("Enter title.");
+
+try{
+await post({action:"addLesson",section,title,body});
+
+$("lesTitle").value="";
+$("lesBody").value="";
+
+}catch(e){
+alert(e.message);
+}
+}
+
+async function delLesson(id){
+if(!confirm("Delete this lesson?")) return;
+
+try{
+await post({action:"deleteLesson",id});
+}catch(e){
+alert(e.message);
+}
+}
+
+async function saveWa(){
+const whatsapp=$("waInput").value.trim();
+
+try{
+await post({action:"saveWhatsApp",whatsapp});
+alert("WhatsApp number saved.");
+}catch(e){
+alert(e.message);
+}
+}
+
+function sendDoubt(){
+const name=$("doubtName").value.trim()||student.name;
+const msg=$("doubtText").value.trim();
+
+if(!msg) return alert("Write your doubt first.");
+
+const number=String(db.whatsapp||"").replace(/\D/g,"");
+
+if(number.length<10){
+return alert("Admin has not set a valid WhatsApp number yet.");
+}
+
+const text=
+`DAS TUTORIAL English Doubt
+Student: ${name}
+Class: ${student.cls}
+Question: ${msg}`;
+
+window.open(
+`https://wa.me/${number}?text=${encodeURIComponent(text)}`,
+"_blank",
+"noopener"
+);
+}
+
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./service-worker.js")
+.catch(e=>console.log("SW:",e));
+});
+}
+
+loadData();
+</script>
+</body>
+</html>

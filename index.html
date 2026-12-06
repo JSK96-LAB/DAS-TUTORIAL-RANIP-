@@ -382,7 +382,7 @@ async function loadData(){
     clearTimeout(guard);
     applyRemote(d);
     renderAll();
-    setStatus(`🟢 Synced (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
+    setStatus(`🟢 Live (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
   };
 
   const guard = setTimeout(() => {
@@ -406,23 +406,25 @@ async function syncToCloud(){
   saveLocal();
   renderAll();
   setStatus("⏳ Saving to Google Sheet...");
-  try{
-    const res = await fetch(SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "saveAll", data: db }),
-      redirect: "follow"
-    });
-    const txt = await res.text();
-    let out = null;
-    try{ out = JSON.parse(txt); }catch(e){}
-    if(out && out.success === false && !/invalid action/i.test(String(out.error || ""))){
-      throw new Error(out.error || "Save failed");
-    }
-    setStatus(`🟢 Saved (${db.materials.length} PDFs, ${db.quiz.length} Quiz Qs)`);
-  }catch(e){
-    setStatus("⚠️ Saved locally (check Apps Script)", true);
+  const cleanDb = {
+    materials: db.materials.filter(m => m && /^https?:\/\//i.test(String(m.url || "").trim())),
+    quiz: db.quiz,
+    lessons: db.lessons,
+    whatsapp: db.whatsapp
+  };
+  const res = await fetch(SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "saveAll", data: cleanDb }),
+    redirect: "follow"
+  });
+  const txt = await res.text();
+  let out = {};
+  try{ out = JSON.parse(txt); }catch(e){}
+  if(out && out.success === false){
+    throw new Error(out.error || "Cloud save failed");
   }
+  await loadData();
 }
 
 function readPdfBase64(file){
@@ -449,37 +451,33 @@ async function saveMaterialItem(){
   const btn = document.getElementById('saveMatBtn');
 
   if(!title) return alert("Enter Title");
-  if(!file && !typedUrl) return alert("Choose a PDF file or enter a link");
-  if(file && file.size > 15 * 1024 * 1024) return alert("PDF must be under 15 MB");
+  if(!file && !typedUrl) return alert("Choose a PDF file or enter a public link");
+  if(file && file.size > 10 * 1024 * 1024) return alert("PDF must be under 10 MB");
 
   btn.disabled = true;
-  msg.textContent = "⏳ Uploading & Publishing...";
+  msg.textContent = "⏳ Uploading to Google Drive & Sheet...";
   try{
     let finalUrl = typedUrl;
     if(file){
       const b64 = await readPdfBase64(file);
-      let uploadedLink = "";
-      try{
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "uploadPdf", fileName: file.name, base64Content: b64 }),
-          redirect: "follow"
-        });
-        const txt = await res.text();
-        let out = {};
-        try{ out = JSON.parse(txt); }catch(e){}
-        const cloudLink = out?.data?.url || out?.data?.downloadUrl || out?.url || out?.downloadUrl;
-        if(cloudLink && /^https?:\/\//i.test(String(cloudLink))){
-          uploadedLink = String(cloudLink).trim();
-        }
-      }catch(e){}
-
-      if(uploadedLink){
-        finalUrl = uploadedLink;
-      } else {
-        finalUrl = typedUrl || "#";
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "uploadPdf", fileName: file.name, base64Content: b64 }),
+        redirect: "follow"
+      });
+      const txt = await res.text();
+      let out = {};
+      try{ out = JSON.parse(txt); }catch(e){}
+      const cloudLink = out?.data?.url || out?.data?.downloadUrl || out?.url || out?.downloadUrl;
+      if(!cloudLink || !/^https?:\/\//i.test(String(cloudLink))){
+        throw new Error(out?.error || "Drive upload failed. Check Apps Script deployment.");
       }
+      finalUrl = String(cloudLink).trim();
+    }
+
+    if(!/^https?:\/\//i.test(finalUrl)){
+      throw new Error("Provide a valid public https:// link or upload PDF file.");
     }
 
     db.materials.push({ title, cls, category, url: finalUrl });
@@ -488,9 +486,10 @@ async function saveMaterialItem(){
     document.getElementById('matTitle').value = "";
     document.getElementById('matFile').value = "";
     document.getElementById('matUrl').value = "";
-    msg.textContent = "✅ Published!";
+    msg.textContent = "✅ Uploaded & Published for All Devices!";
   }catch(e){
     msg.textContent = "❌ Error: " + e.message;
+    alert("Upload Error: " + e.message);
   }finally{
     btn.disabled = false;
   }
@@ -541,6 +540,7 @@ function studentLogin(){
   document.getElementById('welcomeName').textContent = n;
   document.getElementById('welcomeClass').textContent = c === "ALL" ? "All Classes (V–X)" : "Class " + c;
   renderAll();
+  loadData();
 }
 function studentLogout(){
   student = { name: "", cls: "" };
@@ -562,6 +562,7 @@ function adminLogin(){
     document.getElementById('adminLoginBox').classList.add('hidden');
     document.getElementById('adminDashboard').classList.remove('hidden');
     renderAll();
+    loadData();
   }else document.getElementById('adminMsg').textContent = "❌ Wrong username or password";
 }
 function adminLogout(){

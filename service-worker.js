@@ -1,24 +1,27 @@
+const CACHE_NAME = "das-tutorial-ranip-cache-v1";
 
-
-const CACHE_NAME = "das-tutorial-ranip-v4";
-
-const STATIC_ASSETS = [
+const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
 ];
 
+// ১. Install: প্রয়োজনীয় স্ট্যাটিক ফাইল ক্যাশ করা এবং নতুন SW দ্রুত সক্রিয় করা
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(STATIC_ASSETS))
-      .catch(error => console.log("Cache error:", error))
-  );
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => {
+      return Promise.allSettled(
+        CORE_ASSETS.map(asset =>
+          cache.add(asset).catch(() => null)
+        )
+      );
+    })
+  );
 });
 
+// ২. Activate: পুরনো ভার্সনের ক্যাশ মুছে ফেলা ও বর্তমান ক্লায়েন্ট নিয়ন্ত্রণ নেওয়া
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -31,30 +34,45 @@ self.addEventListener("activate", event => {
   );
 });
 
+// ৩. Fetch: API ও Drive/PDF রিকোয়েস্ট বাইপাস করে স্ট্যাটিক ফাইলে Network-First + Cache Fallback
 self.addEventListener("fetch", event => {
-  const req = event.request;
-  const url = req.url || "";
+  const request = event.request;
+  const urlStr = request.url || "";
 
-  if (req.method !== "GET") return;
+  // POST বা অন্য মেথড হলে সার্ভিস ওয়ার্কার হস্তক্ষেপ করবে না
+  if (request.method !== "GET") {
+    return;
+  }
 
-  // Never cache Google Apps Script data
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(urlStr);
+  } catch (e) {
+    return;
+  }
+
+  // Google Apps Script API, Google Drive ও বাইরের লিংক ক্যাশ করা হবে না
   if (
-    url.includes("script.google.com") ||
-    url.includes("googleusercontent.com")
-  ) return;
+    parsedUrl.origin !== self.location.origin ||
+    urlStr.includes("script.google.com") ||
+    urlStr.includes("googleusercontent.com") ||
+    urlStr.includes("drive.google.com")
+  ) {
+    return;
+  }
 
+  // HTML পেজ ও স্ট্যাটিক ফাইলের জন্য Network First, অফলাইনে থাকলে Cache Fallback
   event.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res && res.status === 200 && res.type === "basic") {
-          const clone = res.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put(req, clone))
-            .catch(() => {});
+    fetch(request)
+      .then(response => {
+        if (response && response.status === 200 && response.type === "basic") {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(request, responseClone).catch(() => {});
+          });
         }
-        return res;
+        return response;
       })
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(request))
   );
 });
-

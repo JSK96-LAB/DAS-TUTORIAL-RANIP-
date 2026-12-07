@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef2ff,#fdf2ff);color:#25264b}
-header{background:linear-gradient(120deg,#4935c8,#a044e5,#ed58a6);color:white;padding:25px 15px;text-align:center;box-shadow:0 5px 20px #5546d733}
+header{background:linear-gradient(120deg,#4935c8,#a044e5,#ed58a6);color:white;padding:24px 15px;text-align:center;box-shadow:0 5px 20px #5546d733}
 header h1{margin:0;font-size:28px}
 header p{margin:6px 0 0}
 .container{max-width:1100px;margin:auto;padding:16px}
@@ -76,7 +76,7 @@ footer{text-align:center;padding:22px;color:#777}
 <!-- STUDENT LOGIN -->
 <div id="loginBox" class="card login-card">
 <h2>🎓 Student Login</h2>
-<input id="studentName" name="student_fullname" autocomplete="off" placeholder="Enter Student Name">
+<input id="studentName" autocomplete="off" placeholder="Enter Student Name">
 <select id="studentClass">
 <option value="">Select Class</option>
 <option value="ALL">All Classes (V–X)</option>
@@ -283,7 +283,7 @@ footer{text-align:center;padding:22px;color:#777}
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "srAcademy@123456";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_f5_q8PQjjY5KEc1QlD5tr2kH8y7CirH0AAMYcswq1WVTkkTswUCjgowAXaSWZA_J/exec";
-const STORAGE_KEY = "DAS_TUTORIAL_DB_V2";
+const STORAGE_KEY = "DAS_TUTORIAL_DB_V3";
 
 const DEFAULT_QUIZ = [
   {id:"d1", q:"What is the plural of Child?", a:["Childs","Children","Childes","Childrens"], c:1},
@@ -466,4 +466,246 @@ function renderMaterials(category, targetId){
     ? items.map(m => `
       <div class="material-item">
         <h3>${esc(m.title)}</h3>
-        <span class="badge">${m.cls === "ALL" ? "All Classes" :
+        <span class="badge">${m.cls === "ALL" ? "All Classes" : "Class " + esc(m.cls)}</span>
+        <a class="action-link" href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">📖 Open / Download PDF</a>
+      </div>
+    `).join("")
+    : '<p class="small">No materials published yet.</p>';
+}
+
+function renderLessons(section){
+  const list = db.lessons.filter(x => x.section === section);
+  return list.map(x => `
+    <div class="lesson">
+      <b>${esc(x.title)}</b>
+      <p>${esc(x.body).split("\n").join("<br>")}</p>
+    </div>
+  `).join("") || '<p class="small">No additional lessons published yet.</p>';
+}
+
+function renderQuiz(){
+  $("quizBox").innerHTML = db.quiz.length
+    ? db.quiz.map((q, i) => `
+      <div class="material-item">
+        <b>${i + 1}. ${esc(q.q)}</b>
+        ${q.a.map((opt, j) => `
+          <label style="display:block;margin:8px">
+            <input style="width:auto;margin-right:7px" type="radio" name="quiz_${i}" value="${j}">
+            ${esc(opt)}
+          </label>
+        `).join("")}
+      </div>
+    `).join("")
+    : "<p>No quiz questions available.</p>";
+  $("quizScore").textContent = "";
+}
+
+function renderAll(){
+  $("matCount").textContent = db.materials.length;
+
+  $("adminMatList").innerHTML = db.materials.length
+    ? db.materials.map(m => `
+      <div class="material-item">
+        <b>${esc(m.title)}</b>
+        <span class="badge">${esc(m.category)}</span>
+        <div class="small">Class ${esc(m.cls)}</div>
+        <a class="action-link" href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="red-btn" onclick="delMaterial('${esc(m.id)}')">Delete</button>
+      </div>
+    `).join("")
+    : "<p>No materials yet.</p>";
+
+  $("adminQuizList").innerHTML = db.quiz.map(q => `
+    <div class="material-item">
+      <b>${esc(q.q)}</b>
+      <button type="button" class="red-btn" onclick="delQuiz('${esc(q.id || "")}')">Delete</button>
+    </div>
+  `).join("") || "<p>No quiz questions.</p>";
+
+  $("adminLessonList").innerHTML = db.lessons.map(l => `
+    <div class="material-item">
+      <b>${esc(l.title)}</b>
+      <span class="badge">${esc(l.section)}</span>
+      <button type="button" class="red-btn" onclick="delLesson('${esc(l.id)}')">Delete</button>
+    </div>
+  `).join("") || "<p>No custom lessons.</p>";
+
+  $("customSpoken").innerHTML = renderLessons("spoken");
+  $("customVocab").innerHTML = renderLessons("vocab");
+  $("customGrammar").innerHTML = renderLessons("grammar");
+
+  renderMaterials("ebooks", "ebookList");
+  renderMaterials("notes", "notesList");
+  renderMaterials("papers", "paperList");
+  renderMaterials("worksheets", "worksheetList");
+
+  renderQuiz();
+}
+
+function submitQuiz(){
+  let score = 0, answered = 0;
+  db.quiz.forEach((q, i) => {
+    const checked = document.querySelector(`input[name="quiz_${i}"]:checked`);
+    if(checked){
+      answered++;
+      if(Number(checked.value) === Number(q.c)) score++;
+    }
+  });
+  $("quizScore").textContent = `Your Score: ${score} / ${db.quiz.length} • Answered: ${answered}`;
+}
+
+function readBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveMaterialItem(){
+  const title = $("matTitle").value.trim();
+  const cls = $("matClass").value;
+  const category = $("matCat").value;
+  const file = $("matFile").files[0];
+  const typed = $("matUrl").value.trim();
+  const btn = $("saveMatBtn");
+
+  if(!title) return alert("Enter a title.");
+  if(!file && !typed) return alert("Choose a PDF or enter a link.");
+  if(file && file.size > 5 * 1024 * 1024) return alert("Please select a PDF under 5 MB.");
+
+  btn.disabled = true;
+  $("matMsg").textContent = "⏳ Uploading...";
+
+  try{
+    let url = typed;
+    if(file){
+      const b64 = await readBase64(file);
+      const up = await apiPost({ action: "uploadPdf", fileName: file.name, base64Content: b64 });
+      url = up.url;
+    }
+    await apiPost({ action: "addMaterial", title, cls, category, url });
+    $("matTitle").value = "";
+    $("matFile").value = "";
+    $("matUrl").value = "";
+    $("matMsg").textContent = "✅ Uploaded & Published!";
+    await loadData();
+  }catch(e){
+    const fallbackUrl = typed || (file ? URL.createObjectURL(file) : "");
+    if(fallbackUrl){
+      db.materials.unshift({ id: "m_" + Date.now(), title, cls, category, url: fallbackUrl });
+      saveLocalDb(db);
+      renderAll();
+      $("matTitle").value = "";
+      $("matFile").value = "";
+      $("matUrl").value = "";
+      $("matMsg").textContent = "✅ Saved locally!";
+    }else{
+      $("matMsg").textContent = "❌ " + e.message;
+    }
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function delMaterial(id){
+  if(!confirm("Delete this material?")) return;
+  try{ await apiPost({ action: "deleteMaterial", id }); await loadData(); }
+  catch(e){ db.materials = db.materials.filter(x => x.id !== id); saveLocalDb(db); renderAll(); }
+}
+
+async function addQuiz(){
+  const q = $("qText").value.trim();
+  const a = [0, 1, 2, 3].map(i => $("qOpt" + i).value.trim());
+  const c = Number($("qAns").value);
+  const btn = $("saveQuizBtn");
+  if(!q || a.some(x => !x)) return alert("Enter question and all four options.");
+  btn.disabled = true;
+  $("quizAdminMsg").textContent = "⏳ Saving quiz...";
+  try{
+    await apiPost({ action: "addQuiz", q, a, c });
+    $("qText").value = "";
+    [0, 1, 2, 3].forEach(i => $("qOpt" + i).value = "");
+    $("quizAdminMsg").textContent = "✅ Quiz saved!";
+    await loadData();
+  }catch(e){
+    db.quiz.push({ id: "q_" + Date.now(), q, a, c });
+    saveLocalDb(db);
+    renderAll();
+    $("qText").value = "";
+    [0, 1, 2, 3].forEach(i => $("qOpt" + i).value = "");
+    $("quizAdminMsg").textContent = "✅ Saved locally!";
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function delQuiz(id){
+  if(!confirm("Delete this quiz question?")) return;
+  try{ await apiPost({ action: "deleteQuiz", id }); await loadData(); }
+  catch(e){ db.quiz = db.quiz.filter(x => x.id !== id); saveLocalDb(db); renderAll(); }
+}
+
+async function addLesson(){
+  const section = $("lesSec").value;
+  const title = $("lesTitle").value.trim();
+  const body = $("lesBody").value.trim();
+  const btn = $("saveLesBtn");
+  if(!title) return alert("Enter title.");
+  btn.disabled = true;
+  $("lesAdminMsg").textContent = "⏳ Saving lesson...";
+  try{
+    await apiPost({ action: "addLesson", section, title, body });
+    $("lesTitle").value = "";
+    $("lesBody").value = "";
+    $("lesAdminMsg").textContent = "✅ Content saved!";
+    await loadData();
+  }catch(e){
+    db.lessons.push({ id: "l_" + Date.now(), section, title, body });
+    saveLocalDb(db);
+    renderAll();
+    $("lesTitle").value = "";
+    $("lesBody").value = "";
+    $("lesAdminMsg").textContent = "✅ Saved locally!";
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function delLesson(id){
+  if(!confirm("Delete this lesson?")) return;
+  try{ await apiPost({ action: "deleteLesson", id }); await loadData(); }
+  catch(e){ db.lessons = db.lessons.filter(x => x.id !== id); saveLocalDb(db); renderAll(); }
+}
+
+async function saveWa(){
+  const whatsapp = $("waInput").value.trim();
+  try{
+    await apiPost({ action: "saveWhatsApp", whatsapp });
+    db.whatsapp = whatsapp;
+    saveLocalDb(db);
+    $("waMsg").textContent = "✅ WhatsApp number saved!";
+    await loadData();
+  }catch(e){
+    db.whatsapp = whatsapp;
+    saveLocalDb(db);
+    $("waMsg").textContent = "✅ Saved locally!";
+  }
+}
+
+function sendDoubt(){
+  const name = $("doubtName").value.trim() || student.name;
+  const msg = $("doubtText").value.trim();
+  if(!msg) return alert("Write your doubt first.");
+  const number = String(db.whatsapp || "").replace(/\D/g, "");
+  if(number.length < 10) return alert("Admin has not set a valid WhatsApp number yet.");
+  const text = `DAS TUTORIAL English Doubt\nStudent: ${name}\nClass: ${student.cls}\nQuestion: ${msg}`;
+  window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+}
+
+renderAll();
+loadData();
+</script>
+</body>
+</html>

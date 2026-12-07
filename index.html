@@ -9,24 +9,53 @@
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef2ff,#fdf2ff);color:#25264b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef2ff,#fdf2ff);color:#25264b}
 header{background:linear-gradient(120deg,#4935c8,#a044e5,#ed58a6);color:white;padding:25px 15px;text-align:center;box-shadow:0 5px 20px #5546d733}
-header h1{margin:0;font-size:28px}header p{margin:6px 0 0}.container{max-width:1100px;margin:auto;padding:16px}
+header h1{margin:0;font-size:28px}
+header p{margin:6px 0 0}
+.container{max-width:1100px;margin:auto;padding:16px}
 .card{background:white;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 5px 20px #20205012}
 input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:11px;font-size:15px;background:#fff}
 input[type=file]{padding:10px;background:#f8f7ff;border:2px dashed #8b7cf6;cursor:pointer}
-button{border:0;border-radius:11px;padding:12px 18px;color:white;background:#5546d7;font-weight:bold;cursor:pointer;margin:5px 3px}button:disabled{opacity:.5;cursor:not-allowed}
-.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.tile{border-radius:17px;padding:18px 12px;color:white;text-align:center;cursor:pointer;min-height:115px;box-shadow:0 5px 13px #2222;transition:.2s}.tile:hover{transform:translateY(-3px)}
-.tile .symbol{font-size:32px;display:block;margin-bottom:8px}.tile h3{font-size:15px;margin:0}
-.purple{background:linear-gradient(135deg,#6754ed,#a35bed)}.blue{background:linear-gradient(135deg,#168eea,#42c6ed)}.green{background:linear-gradient(135deg,#00a879,#4bd5a1)}.orange{background:linear-gradient(135deg,#f08a26,#ffc04b)}.pink{background:linear-gradient(135deg,#e7479a,#f783b5)}.teal{background:linear-gradient(135deg,#078e9c,#45c8c3)}.red{background:linear-gradient(135deg,#e94b55,#ff8585)}.yellow{background:linear-gradient(135deg,#d89b00,#f5c94d)}.dark{background:linear-gradient(135deg,#273c75,#5267b5)}
-.section{display:none}.section.active{display:block}.section h2{color:#5546d7}.lesson{background:#f2f0ff;padding:14px;border-radius:11px;margin:10px 0;border-left:4px solid #8065ec}
-.login-card{max-width:500px;margin:25px auto;text-align:center}.login-card h2{color:#5546d7}.admin-banner{background:linear-gradient(120deg,#25145c,#5546d7,#a044e5);color:white;padding:20px;border-radius:15px;margin-bottom:16px}
-.material-item{background:#f3f4ff;border-radius:12px;padding:15px;margin:11px 0;border-left:4px solid #6754ed}.material-item h3{margin:0 0 8px;color:#4935c8}
-.green-btn{background:#059669}.red-btn{background:#dc2626}.small{font-size:13px;color:#666}.badge{display:inline-block;background:#e9e4ff;color:#5546d7;padding:4px 10px;border-radius:20px;font-size:12px;margin:3px}
-.admin-link{background:transparent;color:#5546d7;border:1px solid #5546d7}.status-bar{background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:15px;font-size:13px;font-weight:bold;border:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.admin-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.admin-tab-btn{background:#e9e4ff;color:#4935c8}.admin-tab-btn.active{background:#5546d7;color:#fff}
-hr{border:0;border-top:1px solid #eee;margin:16px 0}footer{text-align:center;padding:22px;color:#777}.action-link{display:inline-block;margin:6px 4px 0 0;text-decoration:none;background:#5546d7;color:white;padding:9px 13px;border-radius:9px}
+button{border:0;border-radius:11px;padding:12px 18px;color:white;background:#5546d7;font-weight:bold;cursor:pointer;margin:5px 3px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.tile{border-radius:17px;padding:18px 12px;color:white;text-align:center;cursor:pointer;min-height:115px;box-shadow:0 5px 13px #2222;transition:.2s}
+.tile:hover{transform:translateY(-3px)}
+.tile .symbol{font-size:32px;display:block;margin-bottom:8px}
+.tile h3{font-size:15px;margin:0}
+.purple{background:linear-gradient(135deg,#6754ed,#a35bed)}
+.blue{background:linear-gradient(135deg,#168eea,#42c6ed)}
+.green{background:linear-gradient(135deg,#00a879,#4bd5a1)}
+.orange{background:linear-gradient(135deg,#f08a26,#ffc04b)}
+.pink{background:linear-gradient(135deg,#e7479a,#f783b5)}
+.teal{background:linear-gradient(135deg,#078e9c,#45c8c3)}
+.red{background:linear-gradient(135deg,#e94b55,#ff8585)}
+.yellow{background:linear-gradient(135deg,#d89b00,#f5c94d)}
+.dark{background:linear-gradient(135deg,#273c75,#5267b5)}
+.section{display:none}
+.section.active{display:block}
+.section h2{color:#5546d7}
+.lesson{background:#f2f0ff;padding:14px;border-radius:11px;margin:10px 0;border-left:4px solid #8065ec}
+.login-card{max-width:500px;margin:25px auto;text-align:center}
+.login-card h2{color:#5546d7}
+.admin-banner{background:linear-gradient(120deg,#25145c,#5546d7,#a044e5);color:white;padding:20px;border-radius:15px;margin-bottom:16px}
+.material-item{background:#f3f4ff;border-radius:12px;padding:15px;margin:11px 0;border-left:4px solid #6754ed}
+.material-item h3{margin:0 0 8px;color:#4935c8}
+.green-btn{background:#059669}
+.red-btn{background:#dc2626}
+.small{font-size:13px;color:#666}
+.badge{display:inline-block;background:#e9e4ff;color:#5546d7;padding:4px 10px;border-radius:20px;font-size:12px;margin:3px}
+.admin-link{background:transparent;color:#5546d7;border:1px solid #5546d7}
+.status-bar{background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:15px;font-size:13px;font-weight:bold;border:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;user-select:none}
+.admin-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.admin-tab-btn{background:#e9e4ff;color:#4935c8}
+.admin-tab-btn.active{background:#5546d7;color:#fff}
+hr{border:0;border-top:1px solid #eee;margin:16px 0}
+footer{text-align:center;padding:22px;color:#777}
+.action-link{display:inline-block;margin:6px 4px 0 0;text-decoration:none;background:#5546d7;color:white;padding:9px 13px;border-radius:9px}
 </style>
 </head>
 <body>
@@ -40,7 +69,7 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}footer{text-align:center;pad
 <div class="container">
 
 <div class="status-bar">
-<span id="statusText">⏳ Ready</span>
+<span id="statusText">⏳ Connecting...</span>
 <div>
 <button type="button" id="installAppBtn" class="green-btn" style="padding:6px 12px;font-size:12px;margin:0 4px 0 0" onclick="installPwa()">📲 Install App</button>
 <button type="button" style="padding:6px 12px;font-size:12px;margin:0" onclick="loadData()">🔄 Refresh</button>
@@ -50,16 +79,19 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}footer{text-align:center;pad
 <!-- STUDENT LOGIN -->
 <div id="loginBox" class="card login-card">
 <h2>🎓 Student Login</h2>
-<input id="studentName" placeholder="Enter Student Name">
+<input id="studentName" name="student_fullname" autocomplete="off" placeholder="Enter Student Name">
 <select id="studentClass">
 <option value="">Select Class</option>
 <option value="ALL">All Classes (V–X)</option>
-<option value="V">Class V</option><option value="VI">Class VI</option><option value="VII">Class VII</option>
-<option value="VIII">Class VIII</option><option value="IX">Class IX</option><option value="X">Class X</option>
+<option value="V">Class V</option>
+<option value="VI">Class VI</option>
+<option value="VII">Class VII</option>
+<option value="VIII">Class VIII</option>
+<option value="IX">Class IX</option>
+<option value="X">Class X</option>
 </select>
-<button type="button" onclick="studentLogin()">LOGIN</button>
-<button type="button" id="cardInstallBtn" class="green-btn" onclick="installPwa()">📲 Install App</button>
-<p id="loginMsg" class="small"></p>
+<button type="button" style="width:100%" onclick="studentLogin()">LOGIN</button>
+<p id="loginMsg" class="small" style="color:#dc2626;font-weight:bold"></p>
 <hr>
 <button type="button" class="admin-link" onclick="showAdminLogin()">🔐 Admin Login</button>
 </div>
@@ -67,9 +99,9 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}footer{text-align:center;pad
 <!-- ADMIN LOGIN -->
 <div id="adminLoginBox" class="card login-card hidden">
 <h2>🔐 ADMIN LOGIN</h2>
-<input id="adminUser" placeholder="Admin Username">
-<input id="adminPass" type="password" placeholder="Admin Password">
-<button type="button" onclick="adminLogin()">LOGIN TO ADMIN PANEL</button>
+<input id="adminUser" autocomplete="username" placeholder="Admin Username">
+<input id="adminPass" type="password" autocomplete="current-password" placeholder="Admin Password">
+<button type="button" style="width:100%" onclick="adminLogin()">LOGIN TO ADMIN PANEL</button>
 <button type="button" class="admin-link" onclick="showStudentLogin()">← Student Login</button>
 <p id="adminMsg" class="small" style="color:#dc2626;font-weight:bold"></p>
 </div>
@@ -95,7 +127,12 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}footer{text-align:center;pad
 <input id="matTitle" placeholder="Title (e.g. Tense Complete Notes)">
 <select id="matClass">
 <option value="ALL">All Classes (V–X)</option>
-<option value="V">Class V</option><option value="VI">Class VI</option><option value="VII">Class VII</option><option value="VIII">Class VIII</option><option value="IX">Class IX</option><option value="X">Class X</option>
+<option value="V">Class V</option>
+<option value="VI">Class VI</option>
+<option value="VII">Class VII</option>
+<option value="VIII">Class VIII</option>
+<option value="IX">Class IX</option>
+<option value="X">Class X</option>
 </select>
 <select id="matCat">
 <option value="notes">PDF Notes</option>
@@ -130,7 +167,8 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}footer{text-align:center;pad
 <option value="2">Correct: Option 3</option>
 <option value="3">Correct: Option 4</option>
 </select>
-<button type="button" class="green-btn" onclick="addQuiz()">💾 SAVE QUIZ</button>
+<button type="button" class="green-btn" id="saveQuizBtn" onclick="addQuiz()">💾 SAVE QUIZ</button>
+<p id="quizAdminMsg" class="small" style="font-weight:bold;color:#4935c8"></p>
 </div>
 <div class="card">
 <h2>📋 All Quiz Questions</h2>
@@ -148,7 +186,8 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}footer{text-align:center;pad
 </select>
 <input id="lesTitle" placeholder="Title / Word / Topic">
 <textarea id="lesBody" rows="4" placeholder="Details / Bengali Meaning / Examples"></textarea>
-<button type="button" class="green-btn" onclick="addLesson()">💾 SAVE CONTENT</button>
+<button type="button" class="green-btn" id="saveLesBtn" onclick="addLesson()">💾 SAVE CONTENT</button>
+<p id="lesAdminMsg" class="small" style="font-weight:bold;color:#4935c8"></p>
 </div>
 <div class="card">
 <h2>📋 Custom Lessons</h2>
@@ -259,22 +298,20 @@ let isAdmin = false;
 let deferredPrompt = null;
 const $ = id => document.getElementById(id);
 
-function esc(s){
-  return String(s??"").
 function esc(s) {
   return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """)
+    .replace(/'/g, "'");
 }
 
-}
 function safeUrl(u){
   try{ const x = new URL(String(u)); return ["http:","https:"].includes(x.protocol) ? x.href : "#"; }
   catch(e){ return "#"; }
 }
+
 function setStatus(s, err=false){
   $("statusText").textContent = s;
   $("statusText").style.color = err ? "#dc2626" : "#059669";
@@ -354,6 +391,7 @@ function studentLogin(){
   const n = $("studentName").value.trim();
   const c = $("studentClass").value;
   if(!n || !c){ $("loginMsg").textContent = "Enter name and select class."; return; }
+  $("loginMsg").textContent = "";
   student = { name:n, cls:c };
   $("loginBox").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
@@ -540,13 +578,22 @@ async function addQuiz(){
   const q = $("qText").value.trim();
   const a = [0,1,2,3].map(i => $("qOpt"+i).value.trim());
   const c = Number($("qAns").value);
+  const btn = $("saveQuizBtn");
   if(!q || a.some(x => !x)) return alert("Enter question and all four options.");
+  btn.disabled = true;
+  $("quizAdminMsg").textContent = "⏳ Saving quiz...";
   try{
     await apiPost({ action:"addQuiz", q, a, c });
     $("qText").value = "";
     [0,1,2,3].forEach(i => $("qOpt"+i).value = "");
+    $("quizAdminMsg").textContent = "✅ Quiz saved!";
     await loadData();
-  }catch(e){ alert(e.message); }
+  }catch(e){
+    $("quizAdminMsg").textContent = "❌ " + e.message;
+    alert(e.message);
+  }finally{
+    btn.disabled = false;
+  }
 }
 
 async function delQuiz(id){
@@ -559,13 +606,22 @@ async function addLesson(){
   const section = $("lesSec").value;
   const title = $("lesTitle").value.trim();
   const body = $("lesBody").value.trim();
+  const btn = $("saveLesBtn");
   if(!title) return alert("Enter title.");
+  btn.disabled = true;
+  $("lesAdminMsg").textContent = "⏳ Saving lesson...";
   try{
     await apiPost({ action:"addLesson", section, title, body });
     $("lesTitle").value = "";
     $("lesBody").value = "";
+    $("lesAdminMsg").textContent = "✅ Content saved!";
     await loadData();
-  }catch(e){ alert(e.message); }
+  }catch(e){
+    $("lesAdminMsg").textContent = "❌ " + e.message;
+    alert(e.message);
+  }finally{
+    btn.disabled = false;
+  }
 }
 
 async function delLesson(id){
@@ -595,8 +651,11 @@ function sendDoubt(){
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("App Ready"))
-      .catch(error => console.error(error));
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
   });
 }
+
+loadData();
+</script>
+</body>
+</html>

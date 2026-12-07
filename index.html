@@ -14,6 +14,7 @@ header p{margin:6px 0 0}
 .container{max-width:1100px;margin:auto;padding:16px}
 .card{background:white;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 5px 20px #20205012}
 input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:11px;font-size:15px;background:#fff}
+input[type="file"]{padding:10px;background:#f8f7ff;border:2px dashed #8b7cf6;cursor:pointer}
 button{border:0;border-radius:11px;padding:12px 18px;color:white;background:#5546d7;font-weight:bold;cursor:pointer;margin:5px 3px}
 button:hover{filter:brightness(.94)}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -107,7 +108,7 @@ footer{text-align:center;padding:22px;color:#777}
     <div id="tabMat" class="tab-panel">
       <div class="card">
         <h2>➕ Add PDF Notes / E-Book / Paper / Worksheet</h2>
-        <p class="small">Google Drive-এ PDF আপলোড করে "Anyone with the link" শেয়ার লিংক এখানে পেস্ট করুন।</p>
+        <p class="small">সরাসরি PDF ফাইল সিলেক্ট করে আপলোড করুন অথবা Google Drive শেয়ার লিংক পেস্ট করুন।</p>
         <input id="matTitle" placeholder="Title (e.g. Tense Complete Notes)">
         <select id="matClass">
           <option value="ALL">All Classes (V–X)</option>
@@ -121,8 +122,11 @@ footer{text-align:center;padding:22px;color:#777}
           <option value="papers">Previous Year Papers</option>
           <option value="worksheets">Worksheets</option>
         </select>
-        <input id="matUrl" placeholder="Paste Google Drive PDF Link (https://drive.google.com/...)">
-        <button type="button" class="green-btn" onclick="addMaterial()">💾 SAVE & PUBLISH</button>
+        <label class="small">Direct PDF Upload</label>
+        <input id="matFile" type="file" accept="application/pdf,.pdf">
+        <input id="matUrl" placeholder="Or paste Google Drive PDF Link (https://drive.google.com/...)">
+        <button type="button" class="green-btn" id="saveMatBtn" onclick="addMaterial()">💾 SAVE & PUBLISH</button>
+        <p id="matMsg" class="small" style="font-weight:bold;color:#4935c8"></p>
       </div>
       <div class="card">
         <h2>📋 All Uploaded Materials</h2>
@@ -289,7 +293,7 @@ async function loadFromSheet(){
   }
   setStatus("⏳ Syncing...");
   try{
-    const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`);
+    const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`, { redirect: "follow" });
     const data = await res.json();
     db.materials = Array.isArray(data.materials) ? data.materials : [];
     db.quiz = (Array.isArray(data.quiz) && data.quiz.length) ? data.quiz : [...DEFAULT_QUIZ];
@@ -309,6 +313,7 @@ async function saveToSheet(){
   try{
     const res = await fetch(SHEET_API_URL, {
       method: "POST",
+      redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "saveAll", data: db })
     });
@@ -322,6 +327,15 @@ async function saveToSheet(){
   }
 }
 
+function readPdfBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+    reader.onerror = () => reject(new Error("Could not read PDF file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 // AUTH
 function studentLogin(){
   const n = document.getElementById('studentName').value.trim();
@@ -333,6 +347,7 @@ function studentLogin(){
   document.getElementById('welcomeName').textContent = n;
   document.getElementById('welcomeClass').textContent = "Class " + c;
   renderAll();
+  loadFromSheet();
 }
 function studentLogout(){
   student = { name: "", cls: "" };
@@ -351,9 +366,12 @@ function showStudentLogin(){
 function adminLogin(){
   if(document.getElementById('adminUser').value.trim() === ADMIN_USER && document.getElementById('adminPass').value === ADMIN_PASS){
     isAdmin = true;
+    document.getElementById('adminPass').value = "";
+    document.getElementById('adminMsg').textContent = "";
     document.getElementById('adminLoginBox').classList.add('hidden');
     document.getElementById('adminDashboard').classList.remove('hidden');
     renderAll();
+    loadFromSheet();
   }else document.getElementById('adminMsg').textContent = "❌ Wrong username or password";
 }
 function adminLogout(){
@@ -372,23 +390,59 @@ function openSec(id){
   document.getElementById('dashboard').classList.add('hidden');
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  loadFromSheet();
 }
 function backDash(){
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('dashboard').classList.remove('hidden');
 }
 
-// ADMIN ADD / DELETE
+// ADMIN ADD / DELETE (DIRECT PDF UPLOAD + LINK)
 async function addMaterial(){
   const title = document.getElementById('matTitle').value.trim();
   const cls = document.getElementById('matClass').value;
   const category = document.getElementById('matCat').value;
-  const url = document.getElementById('matUrl').value.trim();
-  if(!title || !url) return alert("Enter Title and PDF Link");
-  db.materials.push({ title, cls, category, url });
-  document.getElementById('matTitle').value = "";
-  document.getElementById('matUrl').value = "";
-  await saveToSheet();
+  const file = document.getElementById('matFile').files[0];
+  let url = document.getElementById('matUrl').value.trim();
+  const btn = document.getElementById('saveMatBtn');
+  const msg = document.getElementById('matMsg');
+
+  if(!title) return alert("Enter Title");
+  if(!file && !url) return alert("Choose a PDF file or enter PDF Link");
+
+  btn.disabled = true;
+  msg.textContent = file ? "⏳ Uploading PDF & publishing..." : "⏳ Saving & publishing...";
+
+  try{
+    if(file){
+      const b64 = await readPdfBase64(file);
+      const upRes = await fetch(SHEET_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "uploadPdf",
+          fileName: file.name,
+          base64Content: b64
+        })
+      });
+      const upData = await upRes.json();
+      if(!upData.success || !upData.url) throw new Error(upData.error || "PDF upload failed");
+      url = upData.url;
+    }
+
+    db.materials.push({ title, cls, category, url });
+    await saveToSheet();
+    document.getElementById('matTitle').value = "";
+    document.getElementById('matFile').value = "";
+    document.getElementById('matUrl').value = "";
+    msg.textContent = "✅ Uploaded & Published! Students can view it now.";
+  }catch(e){
+    msg.textContent = "❌ Error: " + e.message;
+    alert("Error: " + e.message);
+  }finally{
+    btn.disabled = false;
+  }
 }
 async function delMaterial(i){ db.materials.splice(i, 1); await saveToSheet(); }
 
@@ -435,7 +489,7 @@ function renderAll(){
       map[m.category].innerHTML += `<div class="material-item">
         <h3>${m.title}</h3>
         <p><span class="badge">${m.cls === 'ALL' ? 'All Classes' : 'Class ' + m.cls}</span></p>
-        <a href="${m.url}" target="_blank" style="display:inline-block;padding:8px 14px;background:#5546d7;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">📖 Open / Download PDF</a>
+        <a href="${m.url}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;background:#5546d7;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">📖 Open / Download PDF</a>
       </div>`;
     }
   });
@@ -466,15 +520,15 @@ function renderAll(){
   if(isAdmin){
     document.getElementById('waInput').value = db.whatsapp || "";
     document.getElementById('adminMatList').innerHTML = db.materials.map((m, i) =>
-      `<div class="material-item"><b>${m.title}</b> (${m.cls} • ${m.category}) <button class="red-btn" onclick="delMaterial(${i})">🗑️ Delete</button></div>`
+      `<div class="material-item"><b>${m.title}</b> (${m.cls} • ${m.category}) <button type="button" class="red-btn" onclick="delMaterial(${i})">🗑️ Delete</button></div>`
     ).join("") || '<p class="small">Empty</p>';
 
     document.getElementById('adminQuizList').innerHTML = db.quiz.map((q, i) =>
-      `<div class="lesson"><b>Q${i+1}:</b> ${q.q} <button class="red-btn" onclick="delQuiz(${i})">🗑️ Delete</button></div>`
+      `<div class="lesson"><b>Q${i+1}:</b> ${q.q} <button type="button" class="red-btn" onclick="delQuiz(${i})">🗑️ Delete</button></div>`
     ).join("");
 
     document.getElementById('adminLessonList').innerHTML = db.lessons.map((l, i) =>
-      `<div class="lesson"><span class="badge">${l.section}</span> <b>${l.title}</b> <button class="red-btn" onclick="delLesson(${i})">🗑️ Delete</button></div>`
+      `<div class="lesson"><span class="badge">${l.section}</span> <b>${l.title}</b> <button type="button" class="red-btn" onclick="delLesson(${i})">🗑️ Delete</button></div>`
     ).join("") || '<p class="small">Empty</p>';
   }
 }

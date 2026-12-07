@@ -340,9 +340,15 @@ async function apiPost(payload){
 }
 
 async function loadData(){
-  setStatus("⏳ Syncing...");
+  setStatus("⏳ Connecting...");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try{
-    const res = await fetch(SCRIPT_URL + "?t=" + Date.now(), { method:"GET", redirect:"follow" });
+    const res = await fetch(SCRIPT_URL + "?t=" + Date.now(), {
+      method: "GET",
+      redirect: "follow",
+      signal: controller.signal
+    });
     const txt = await res.text();
     const d = JSON.parse(txt);
     if(!d.success) throw new Error(d.error || "Load failed");
@@ -357,7 +363,10 @@ async function loadData(){
     setStatus("🟢 Live • " + db.materials.length + " PDFs • " + db.quiz.length + " Quiz");
   }catch(e){
     renderAll();
-    setStatus("⚠️ Offline/Error: " + e.message, true);
+    const msg = e.name === "AbortError" ? "Timeout (Working offline/default)" : e.message;
+    setStatus("⚠️ " + msg, true);
+  }finally{
+    clearTimeout(timer);
   }
 }
 
@@ -524,138 +533,4 @@ function submitQuiz(){
 
 function readBase64(file){
   return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(String(r.result).split(",")[1] || "");
-    r.onerror = () => rej(new Error("Could not read file"));
-    r.readAsDataURL(file);
-  });
-}
-
-async function saveMaterialItem(){
-  const title = $("matTitle").value.trim();
-  const cls = $("matClass").value;
-  const category = $("matCat").value;
-  const file = $("matFile").files[0];
-  const typed = $("matUrl").value.trim();
-  const btn = $("saveMatBtn");
-
-  if(!title) return alert("Enter a title.");
-  if(!file && !typed) return alert("Choose a PDF or enter a link.");
-  if(file && file.size > 5 * 1024 * 1024) return alert("Please select a PDF under 5 MB.");
-
-  btn.disabled = true;
-  $("matMsg").textContent = "⏳ Uploading...";
-
-  try{
-    let url = typed;
-    if(file){
-      const b64 = await readBase64(file);
-      const up = await apiPost({ action:"uploadPdf", fileName:file.name, base64Content:b64 });
-      url = up.url;
-    }
-
-    await apiPost({ action:"addMaterial", title, cls, category, url });
-    $("matTitle").value = "";
-    $("matFile").value = "";
-    $("matUrl").value = "";
-    $("matMsg").textContent = "✅ Uploaded & Published!";
-    await loadData();
-  }catch(e){
-    $("matMsg").textContent = "❌ " + e.message;
-    alert("Upload Error: " + e.message);
-  }finally{
-    btn.disabled = false;
-  }
-}
-
-async function delMaterial(id){
-  if(!confirm("Delete this material?")) return;
-  try{ await apiPost({ action:"deleteMaterial", id }); await loadData(); }
-  catch(e){ alert(e.message); }
-}
-
-async function addQuiz(){
-  const q = $("qText").value.trim();
-  const a = [0,1,2,3].map(i => $("qOpt"+i).value.trim());
-  const c = Number($("qAns").value);
-  const btn = $("saveQuizBtn");
-  if(!q || a.some(x => !x)) return alert("Enter question and all four options.");
-  btn.disabled = true;
-  $("quizAdminMsg").textContent = "⏳ Saving quiz...";
-  try{
-    await apiPost({ action:"addQuiz", q, a, c });
-    $("qText").value = "";
-    [0,1,2,3].forEach(i => $("qOpt"+i).value = "");
-    $("quizAdminMsg").textContent = "✅ Quiz saved!";
-    await loadData();
-  }catch(e){
-    $("quizAdminMsg").textContent = "❌ " + e.message;
-    alert(e.message);
-  }finally{
-    btn.disabled = false;
-  }
-}
-
-async function delQuiz(id){
-  if(!confirm("Delete this quiz question?")) return;
-  try{ await apiPost({ action:"deleteQuiz", id }); await loadData(); }
-  catch(e){ alert(e.message); }
-}
-
-async function addLesson(){
-  const section = $("lesSec").value;
-  const title = $("lesTitle").value.trim();
-  const body = $("lesBody").value.trim();
-  const btn = $("saveLesBtn");
-  if(!title) return alert("Enter title.");
-  btn.disabled = true;
-  $("lesAdminMsg").textContent = "⏳ Saving lesson...";
-  try{
-    await apiPost({ action:"addLesson", section, title, body });
-    $("lesTitle").value = "";
-    $("lesBody").value = "";
-    $("lesAdminMsg").textContent = "✅ Content saved!";
-    await loadData();
-  }catch(e){
-    $("lesAdminMsg").textContent = "❌ " + e.message;
-    alert(e.message);
-  }finally{
-    btn.disabled = false;
-  }
-}
-
-async function delLesson(id){
-  if(!confirm("Delete this lesson?")) return;
-  try{ await apiPost({ action:"deleteLesson", id }); await loadData(); }
-  catch(e){ alert(e.message); }
-}
-
-async function saveWa(){
-  const whatsapp = $("waInput").value.trim();
-  try{
-    await apiPost({ action:"saveWhatsApp", whatsapp });
-    alert("WhatsApp number saved.");
-    await loadData();
-  }catch(e){ alert(e.message); }
-}
-
-function sendDoubt(){
-  const name = $("doubtName").value.trim() || student.name;
-  const msg = $("doubtText").value.trim();
-  if(!msg) return alert("Write your doubt first.");
-  const number = String(db.whatsapp || "").replace(/\D/g,"");
-  if(number.length < 10) return alert("Admin has not set a valid WhatsApp number yet.");
-  const text = `DAS TUTORIAL English Doubt\nStudent: ${name}\nClass: ${student.cls}\nQuestion: ${msg}`;
-  window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-}
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-  });
-}
-
-loadData();
-</script>
-</body>
-</html>
+    const r
